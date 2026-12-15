@@ -1,6 +1,6 @@
 import _ from "lodash";
 import axios from "axios";
-import { Link } from "react-router-dom";
+import { Link } from "react-router";
 import trad from "../../lang/traduction";
 import { IBadge } from "../../types/Badges";
 import {

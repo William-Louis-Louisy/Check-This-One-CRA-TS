@@ -1,7 +1,7 @@
 import { ClipboardListIcon } from "@heroicons/react/outline";
 import axios from "axios";
 import React, { useCallback, useContext, useState, useEffect } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useParams } from "react-router";
 import CastCard from "../components/Cards/CastCard";
 import PageLoader from "../components/Common/PageLoader";
 import AddToList from "../components/Modals/AddToList";

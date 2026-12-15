@@ -12,7 +12,7 @@ import YoutubeSearch from "../pages/YoutubeSearch";
 import TvShowsSearch from "../pages/TvShowsSearch";
 import TvShowDetails from "../pages/TvShowDetails";
 import NavBar from "../components/Navigation/NavBar";
-import { BrowserRouter, Route, Routes } from "react-router-dom";
+import { BrowserRouter, Route, Routes } from "react-router";
 import PodcastsSearch from "../pages/PodcastsSearch";
 import UserLikedLists from "../pages/UserLikedLists";
 import ListDetails from "../pages/ListDetails";

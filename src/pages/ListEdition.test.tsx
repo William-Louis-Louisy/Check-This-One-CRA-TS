@@ -6,8 +6,8 @@ import { UserContext } from "../contexts/UserContext";
 import ListEdition from "./ListEdition";
 
 jest.mock("axios");
-jest.mock("react-router-dom", () => ({
-  ...jest.requireActual("react-router-dom"),
+jest.mock("react-router", () => ({
+  ...jest.requireActual("react-router"),
   useParams: () => ({ listId: "10" }),
   useNavigate: () => jest.fn(),
 }));

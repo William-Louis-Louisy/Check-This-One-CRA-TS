@@ -1,7 +1,7 @@
 import { Fragment } from "react";
 import { Menu, Transition } from "@headlessui/react";
 import { DotsVerticalIcon } from "@heroicons/react/solid";
-import { Link } from "react-router-dom";
+import { Link } from "react-router";
 
 function classNames(...classes) {
   return classes.filter(Boolean).join(" ");

@@ -1,7 +1,7 @@
 import axios from "axios";
 import { useContext } from "react";
 import trad from "../lang/traduction";
-import { useParams } from "react-router-dom";
+import { useParams } from "react-router";
 import { AppContext } from "../contexts/AppContext";
 import { UserContext } from "../contexts/UserContext";
 import { notifTypeToIcon } from "../utils/TypeToIcon";

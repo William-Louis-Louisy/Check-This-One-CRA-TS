@@ -20,5 +20,7 @@
         }
       ]
     }
-  ]
+  ],
+  "buildCommand": "env -i PATH=\"$PATH\" HOME=\"$HOME\" CI=true GENERATE_SOURCEMAP=false REACT_APP_API_URL=/api npm run build",
+  "installCommand": "npm ci --ignore-scripts --no-audit --no-fund"
 }

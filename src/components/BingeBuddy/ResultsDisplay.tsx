@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom";
+import { Link } from "react-router";
 import trad from "../../lang/traduction";
 import LazyImage from "../Common/LazyImage";
 import Poster from "../../assets/poster.jpg";

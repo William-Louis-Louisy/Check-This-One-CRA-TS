@@ -1,6 +1,6 @@
 import axios from "axios";
 import trad from "../lang/traduction";
-import { Link } from "react-router-dom";
+import { Link } from "react-router";
 import Poster from "../assets/poster.jpg";
 import Slider from "../components/Common/Slider";
 import { AppContext } from "../contexts/AppContext";

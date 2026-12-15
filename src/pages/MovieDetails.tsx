@@ -2,7 +2,7 @@ import axios from "axios";
 import trad from "../lang/traduction";
 import { IMovie } from "../types/Movie";
 import Poster from "../assets/poster.jpg";
-import { Link, useParams } from "react-router-dom";
+import { Link, useParams } from "react-router";
 import { AppContext } from "../contexts/AppContext";
 import { UserContext } from "../contexts/UserContext";
 import { IMovieDetails } from "../types/MovieDetails";

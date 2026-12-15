@@ -6,8 +6,8 @@ import { AppContext } from "../contexts/AppContext";
 import ResetPassword from "./ResetPassword";
 
 jest.mock("axios");
-jest.mock("react-router-dom", () => ({
-  ...jest.requireActual("react-router-dom"),
+jest.mock("react-router", () => ({
+  ...jest.requireActual("react-router"),
   useParams: () => ({ token: "fixture-reset-token" }),
 }));
 

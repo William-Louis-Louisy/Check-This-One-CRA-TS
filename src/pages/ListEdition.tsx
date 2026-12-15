@@ -1,7 +1,7 @@
 import { EyeIcon, EyeOffIcon, TrashIcon } from "@heroicons/react/outline";
 import axios from "axios";
 import { useCallback, useEffect, useState, useContext } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { useNavigate, useParams } from "react-router";
 import SmallContentCard from "../components/Cards/SmallContentCard";
 import DeleteConfirmation from "../components/Modals/DeleteConfirmation";
 import { AppContext } from "../contexts/AppContext";

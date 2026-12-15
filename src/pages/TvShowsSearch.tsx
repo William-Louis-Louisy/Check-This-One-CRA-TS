@@ -7,7 +7,7 @@ import TvShowCard from "../components/Cards/TvShowCard";
 import AddToList from "../components/Modals/AddToList";
 import { UserContext } from "../contexts/UserContext";
 import CreateListForm from "../components/Modals/CreateListForm";
-import { useSearchParams } from "react-router-dom";
+import { useSearchParams } from "react-router";
 import { XIcon } from "@heroicons/react/outline";
 import PageLoader from "../components/Common/PageLoader";
 import { scrollToTop } from "../utils/UsefullFunctions";

@@ -2,7 +2,7 @@ import axios from "axios";
 import trad from "../lang/traduction";
 import { AppContext } from "../contexts/AppContext";
 import { useContext, useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router";
 import { toast } from "react-toastify";
 import { EyeIcon, EyeOffIcon } from "@heroicons/react/outline";
 import { debounce } from "lodash";

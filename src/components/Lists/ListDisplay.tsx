@@ -12,7 +12,7 @@ import ContentCard from "../Cards/ContentCard";
 import { typeToIcon } from "../../utils/TypeToIcon";
 import { toast } from "react-toastify";
 import trad from "../../lang/traduction";
-import { Link, useLocation } from "react-router-dom";
+import { Link, useLocation } from "react-router";
 import CreatorDisplayCard from "../Modals/CreatorDisplayCard";
 import DeleteConfirmation from "../Modals/DeleteConfirmation";
 import LikesModal from "../Modals/LikesModal";

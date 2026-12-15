@@ -1,6 +1,6 @@
 import { ClipboardListIcon } from "@heroicons/react/outline";
 import React from "react";
-import { Link } from "react-router-dom";
+import { Link } from "react-router";
 import trad from "../../lang/traduction";
 import Poster from "../../assets/poster.jpg";
 

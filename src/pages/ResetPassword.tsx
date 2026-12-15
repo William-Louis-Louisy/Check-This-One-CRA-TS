@@ -1,6 +1,6 @@
 import axios from "axios";
 import { useContext, useState } from "react";
-import { useParams } from "react-router-dom";
+import { useParams } from "react-router";
 import trad from "../lang/traduction";
 import { AppContext } from "../contexts/AppContext";
 import { ExclamationIcon, EyeIcon, EyeOffIcon } from "@heroicons/react/outline";

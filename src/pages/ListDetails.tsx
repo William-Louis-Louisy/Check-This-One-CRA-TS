@@ -5,7 +5,7 @@ import {
 } from "@heroicons/react/outline";
 import axios from "axios";
 import React, { useCallback, useContext, useEffect, useState } from "react";
-import { useParams } from "react-router-dom";
+import { useParams } from "react-router";
 import ContentCard from "../components/Cards/ContentCard";
 import PageLoader from "../components/Common/PageLoader";
 import Slider from "../components/Common/Slider";
