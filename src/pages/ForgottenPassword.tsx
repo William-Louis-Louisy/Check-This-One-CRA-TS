@@ -1,3 +1,4 @@
+import { requestErrorMessage } from "../utils/requestErrorMessage";
 import { useContext, useState } from "react";
 import { AppContext } from "../contexts/AppContext";
 import { MailIcon } from "@heroicons/react/outline";
@@ -30,8 +31,7 @@ function ForgottenPassword() {
         });
       }
     } catch (error) {
-      console.error(error);
-      toast.error(`${trad[lang].toasts.error.emailSentError}`, {
+      toast.error(requestErrorMessage(error, lang, trad[lang].toasts.error.emailSentError), {
         position: "top-right",
         autoClose: 2500,
         hideProgressBar: false,

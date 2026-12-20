@@ -1,3 +1,4 @@
+import { requestErrorMessage } from "../utils/requestErrorMessage";
 import axios from "axios";
 import trad from "../lang/traduction";
 import { AppContext } from "../contexts/AppContext";
@@ -69,11 +70,7 @@ function SignUp() {
               errorMessage = trad[lang].signup.usernameAlreadyExists;
             }
           } catch (error) {
-            console.error(
-              "Erreur lors de la vérification du nom d'utilisateur:",
-              error
-            );
-            errorMessage = trad[lang].signup.verificationError;
+            errorMessage = requestErrorMessage(error, lang, trad[lang].signup.verificationError);
           }
         }
         break;
@@ -94,11 +91,7 @@ function SignUp() {
                 errorMessage = trad[lang].signup.emailAlreadyExists;
               }
             } catch (error) {
-              console.error(
-                "Erreur lors de la vérification de l'email:",
-                error
-              );
-              errorMessage = trad[lang].signup.verificationError;
+              errorMessage = requestErrorMessage(error, lang, trad[lang].signup.verificationError);
             }
           }
         }
@@ -154,8 +147,7 @@ function SignUp() {
         console.error("Error creating account!");
       }
     } catch (error) {
-      console.error(error);
-      toast.error(`${trad[lang].toasts.error.signup}`, {
+      toast.error(requestErrorMessage(error, lang, trad[lang].toasts.error.signup), {
         position: "top-right",
         autoClose: 2500,
         hideProgressBar: false,

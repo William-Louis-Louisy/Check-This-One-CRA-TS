@@ -1,3 +1,4 @@
+import { requestErrorMessage } from "../utils/requestErrorMessage";
 import axios from "axios";
 import { useContext, useState } from "react";
 import { useParams } from "react-router";
@@ -40,8 +41,7 @@ function ResetPassword() {
 
       setMessage(trad[lang].toasts.success.passwordReset);
     } catch (error) {
-      setMessage(trad[lang].toasts.error.passwordResetError);
-      console.error(error);
+      setMessage(requestErrorMessage(error, lang, trad[lang].toasts.error.passwordResetError));
     }
   };
 

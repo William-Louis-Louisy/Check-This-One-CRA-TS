@@ -1,3 +1,4 @@
+import { requestErrorMessage } from "../utils/requestErrorMessage";
 import axios from "axios";
 import React, { useContext, useState } from "react";
 import { Link, useNavigate } from "react-router";
@@ -41,8 +42,7 @@ function Login() {
         });
       }
     } catch (error) {
-      console.error(error);
-      toast.error(`${trad[lang].toasts.error.login}`, {
+      toast.error(requestErrorMessage(error, lang, trad[lang].toasts.error.login), {
         position: "top-right",
         autoClose: 2500,
         hideProgressBar: false,

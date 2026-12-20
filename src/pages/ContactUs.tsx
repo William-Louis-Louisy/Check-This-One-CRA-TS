@@ -1,3 +1,4 @@
+import { requestErrorMessage } from "../utils/requestErrorMessage";
 import { useContext, useState } from "react";
 import { AppContext } from "../contexts/AppContext";
 import trad from "../lang/traduction";
@@ -46,8 +47,7 @@ function ContactUs() {
         });
       }
     } catch (error) {
-      console.error(error);
-      toast.error(`${trad[lang].toasts.error.messageSentError}`, {
+      toast.error(requestErrorMessage(error, lang, trad[lang].toasts.error.messageSentError), {
         position: "top-right",
         autoClose: 2500,
         hideProgressBar: false,

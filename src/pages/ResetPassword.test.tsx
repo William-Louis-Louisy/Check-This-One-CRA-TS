@@ -65,6 +65,13 @@ describe("ResetPassword validation", () => {
     expect(screen.getByText(/une majuscule, un chiffre et un caractère spécial/)).toBeInTheDocument();
   });
 
+  it("shows a clear localized retry message for HTTP 429", async () => {
+    (axios.post as Mock).mockRejectedValue({response: {status: 429, headers: {"retry-after": "120"}}});
+    renderForm();
+    submit("Exemple123!");
+    expect(await screen.findByText("Trop de tentatives. Réessaie dans environ 2 min.")).toBeInTheDocument();
+  });
+
   it("rejects a mismatched confirmation", () => {
     renderForm();
     submit("Exemple123!", "Autre123!");

@@ -40,3 +40,7 @@ jobs:
         env:
           CTO_WEB_ROOT: ${{ github.workspace }}/dist
         run: node qa/bingebuddy-fixture.cjs
+      - name: Auth rate-limit UX with synthetic responses
+        env:
+          CTO_WEB_ROOT: ${{ github.workspace }}/dist
+        run: node qa/auth-throttle-fixture.cjs
