@@ -1,6 +1,6 @@
 import { ClipboardListIcon } from "@heroicons/react/outline";
 import React from "react";
-import { Link } from "react-router-dom";
+import { Link } from "react-router";
 import trad from "../../lang/traduction";
 import Poster from "../../assets/poster.jpg";
 
@@ -11,17 +11,7 @@ function MovieCard({ movie, lang, handleAddToList, user, darkMode }) {
     return [dd, mm, yy].join("/");
   };
 
-  // CUT TITLES LENGTH IF TOO LONG
-  const titleLength = (title) => {
-    if (title.length > 16) {
-      return title.slice(0, 16) + "...";
-    } else {
-      return title;
-    }
-  };
-
   // GET SCREEN WIDTH
-  const screenWidth = window.innerWidth;
 
   return (
     <div

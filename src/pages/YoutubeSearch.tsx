@@ -1,6 +1,7 @@
 import axios from "axios";
+import { providerItems, providerSearchUrl } from "../utils/providerSearch";
 import trad from "../lang/traduction";
-import { useContext, useEffect, useState } from "react";
+import { useCallback, useContext, useEffect, useState } from "react";
 import { SearchIcon } from "@heroicons/react/solid";
 import { AppContext } from "../contexts/AppContext";
 import CircularProgress from "@mui/material/CircularProgress";
@@ -35,6 +36,8 @@ function YoutubeSearch() {
   const { lang, darkMode } = useContext(AppContext);
   const { user } = useContext(UserContext);
   const [loading, setLoading] = useState(true);
+  const [searchFailed, setSearchFailed] = useState(false);
+  const [trendingFailed, setTrendingFailed] = useState(false);
   const [query, setQuery] = useState("");
   const [isFetching, setIsFetching] = useState(false);
   const [results, setResults] = useState<IYoutubeSearch>();
@@ -49,51 +52,64 @@ function YoutubeSearch() {
 
   // GET YOUTUBE DATA
   const getYoutubeData = async () => {
+    setSearchFailed(false);
     try {
-      const { data } = await axios.get(
-        `${process.env.REACT_APP_YTB_SEARCH_URL}&pageToken=${pageToken}&q=${query}&key=${process.env.REACT_APP_YTB_API_KEY}`
+      const url = providerSearchUrl(
+        import.meta.env.REACT_APP_YTB_SEARCH_URL,
+        "www.googleapis.com",
+        import.meta.env.REACT_APP_YTB_API_KEY,
+        "key",
+        { pageToken, q: query },
       );
+      const { data } = await axios.get(url);
+      providerItems(data, "items");
       setResults(data);
-    } catch (error) {
-      console.error(error);
+    } catch {
+      setResults(undefined);
+      setSearchFailed(true);
     }
   };
 
-  // SET REGION CODE ACCORDING TO LANG
   const regionCode = lang === "fr" ? "FR" : "US";
-
-  // GET MOST POPULAR
-  const getMostPopular = async () => {
+  const getMostPopular = useCallback(async () => {
+    setTrendingFailed(false);
     try {
-      const { data } = await axios.get(
-        `https://www.googleapis.com/youtube/v3/videos?part=snippet,contentDetails,statistics&chart=mostPopular&regionCode=${regionCode}&maxResults=25&key=${process.env.REACT_APP_YTB_API_KEY}`
+      const url = providerSearchUrl(
+        "https://www.googleapis.com/youtube/v3/videos",
+        "www.googleapis.com",
+        import.meta.env.REACT_APP_YTB_API_KEY,
+        "key",
+        { part: "snippet,contentDetails,statistics", chart: "mostPopular", regionCode, maxResults: "25" },
       );
+      const { data } = await axios.get(url);
+      providerItems(data, "items");
       setMostPopular(data);
-    } catch (error) {
-      console.error(error);
+    } catch {
+      setMostPopular(undefined);
+      setTrendingFailed(true);
     } finally {
       setLoading(false);
     }
-  };
+  }, [regionCode]);
 
   useEffect(() => {
     getMostPopular();
-  }, [regionCode]);
+  }, [getMostPopular]);
 
   // GET LISTS BY USER ID
-  const getLists = async () => {
+  const getLists = useCallback(async () => {
     try {
       const data = await axios.get(
-        `${process.env.REACT_APP_API_URL}/lists/getByUserId/${user?.id}`
+        `${import.meta.env.REACT_APP_API_URL}/lists/getByUserId/${user?.id}`
       );
       setLists(data.data.results);
     } catch (error) {
       console.error(error);
     }
-  };
+  }, [user?.id]);
   useEffect(() => {
     if (user?.id) getLists();
-  }, [user?.id]);
+  }, [getLists, user?.id]);
 
   // ADD MOVIE TO LIST
   const handleAddToList = (content) => {
@@ -193,6 +209,9 @@ function YoutubeSearch() {
         </div>
       </div>
       {/* RESULTS */}
+      {((isTrending && trendingFailed) || (isFetching && searchFailed)) && (
+        <p role="status">{lang === "fr" ? "YouTube est momentanément indisponible." : "YouTube is temporarily unavailable."}</p>
+      )}
 
       {isTrending && mostPopular && (
         <div className="flex w-full flex-col items-center">
@@ -215,7 +234,7 @@ function YoutubeSearch() {
         </div>
       )}
 
-      {isFetching ? (
+      {isFetching && !searchFailed ? (
         loading ? (
           <div className="my-10">
             <CircularProgress sx={{ color: "#F58426" }} />
@@ -268,7 +287,7 @@ function YoutubeSearch() {
 
       {/* ADD TO LIST MODAL */}
       {user?.id && (
-        <AddToList
+        <AddToList mediaType="youtube"
           open={open}
           setOpen={setOpen}
           contentToList={contentToList}

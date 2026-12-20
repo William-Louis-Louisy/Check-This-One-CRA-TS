@@ -28,7 +28,7 @@ function ContactUs() {
   const postContactForm = async () => {
     try {
       const data = await axios.post(
-        `${process.env.REACT_APP_API_URL}/contact`,
+        `${import.meta.env.REACT_APP_API_URL}/contact`,
         {
           email: contactForm.email,
           subject: contactForm.subject,

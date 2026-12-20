@@ -110,7 +110,7 @@ function BadgeCreation({
                           multiple={false}
                           locale={lang === "fr" ? "fr" : "en"}
                           publicKey={
-                            process.env.REACT_APP_UPLOADCARE_PUBLIC_KEY
+                            import.meta.env.REACT_APP_UPLOADCARE_PUBLIC_KEY
                           }
                           onChange={(file: any) => {
                             setBadgeForm({

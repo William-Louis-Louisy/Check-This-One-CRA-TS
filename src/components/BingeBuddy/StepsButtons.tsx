@@ -1,112 +1,45 @@
 import { Dispatch, SetStateAction } from "react";
+import type { IBuddyForm } from "../../contexts/AppContext";
 import trad from "../../lang/traduction";
-import useRecommendations from "../../hooks/useRecommendations";
+import { buddyPrimary, buddySecondary } from "./actionStyles";
 
 interface IStepsButtonsProps {
   lang: string;
   darkMode: boolean;
   currentStep: number;
   setCurrentStep: Dispatch<SetStateAction<number>>;
-  buddyForm: any;
+  buddyForm: IBuddyForm;
+  onSearch: () => void;
+  onCancelEdit?: () => void;
 }
 
-function StepsButtons({
-  lang,
-  darkMode,
-  currentStep,
-  buddyForm,
-  setCurrentStep,
-}: IStepsButtonsProps) {
-  const apiKey = process.env.REACT_APP_TMDB_API_KEY;
-  const { fetchRecommendations, isLoading, error } = useRecommendations(apiKey);
-
-  // HANDLE PREVIOUS STEP
-  const handlePreviousStep = () => {
-    if (currentStep === 7) {
-      if (buddyForm.type === "tv") {
-        setCurrentStep(5);
-      } else if (buddyForm.type === "movie") {
-        setCurrentStep(currentStep - 1);
-      }
-    } else if (currentStep > 1) {
-      setCurrentStep(currentStep - 1);
-    }
-  };
-
-  // HANDLE NEXT STEP
-  const handleNextStep = () => {
-    if (currentStep === 5) {
-      if (buddyForm.type === "movie") {
-        setCurrentStep(6);
-      } else if (buddyForm.type === "tv") {
-        setCurrentStep(7);
-      }
-    } else if (currentStep < 7) {
-      setCurrentStep(currentStep + 1);
-    }
-  };
-
-  // HANDLE BUTTON CLICK
-  const handleButtonClick = () => {
-    if (
-      (currentStep === 6 && buddyForm.type === "movie") ||
-      (currentStep === 7 && buddyForm.type === "tv")
-    ) {
-      fetchRecommendations();
-    } else {
-      handleNextStep();
-    }
-  };
-
+function StepsButtons({ lang, darkMode, currentStep, buddyForm, setCurrentStep, onSearch, onCancelEdit }: IStepsButtonsProps) {
+  const copy = trad[lang].bingeBuddy;
+  const last = currentStep === (buddyForm.type === "tv" ? 7 : 6);
+  const { start, end } = buddyForm.runtime;
+  const invalidDuration = start !== null && end !== null && start > end;
+  const blocked = invalidDuration || !buddyForm.type || Boolean(buddyForm.confirmProviders && (onCancelEdit || currentStep === 2));
   return (
-    <div className="flex w-full flex-col items-center justify-end gap-4 md:flex-row">
-      {/* --*-- */}
-      {currentStep !== 1 && (
-        <p className="w-fit text-sm text-red-500 md:text-left">
-          {trad[lang].bingeBuddy.dontCare}
+    <div className="flex w-full flex-wrap items-center justify-between gap-2 border-t border-myGray/40 pt-3">
+      {onCancelEdit ? (
+        <button type="button" className={buddySecondary(darkMode)} onClick={onCancelEdit}>{copy.cancel}</button>
+      ) : currentStep > 1 ? (
+        <button type="button" className={buddySecondary(darkMode)}
+          onClick={() => setCurrentStep(currentStep === 7 ? 5 : currentStep - 1)}>{copy.previous}</button>
+      ) : null}
+      <button type="button" disabled={blocked}
+        className={`ml-auto ${buddyPrimary(darkMode)}`}
+        onClick={() => {
+          if (onCancelEdit || last) onSearch();
+          else setCurrentStep(currentStep === 5 && buddyForm.type === "tv" ? 7 : currentStep + 1);
+        }}>
+        {onCancelEdit ? copy.applySearch : last ? copy.finish : copy.next}
+      </button>
+      {onCancelEdit && buddyForm.confirmProviders && currentStep !== 2 && (
+        <p role="status" className={`w-full text-sm ${darkMode ? "text-gray-300" : "text-smokyBlack"}`}>
+          {copy.reviewPlatforms}
         </p>
       )}
-
-      <div className="flex w-full flex-row items-center justify-end gap-4 md:w-fit">
-        {/* PREVIOUS BTN */}
-        {currentStep > 1 && (
-          <button
-            onClick={handlePreviousStep}
-            className={`rounded-md px-4 py-3 ${
-              darkMode
-                ? "bg-altSecondary text-darkBg"
-                : "bg-secondary text-myWhite"
-            }`}
-          >
-            {trad[lang].bingeBuddy.previous}
-          </button>
-        )}
-
-        {/* NEXT BTN */}
-        {currentStep > 0 && (
-          <button
-            onClick={handleButtonClick}
-            disabled={
-              (currentStep === 1 && buddyForm.type === "") ||
-              (currentStep === 2 && !buddyForm.watchProvider) ||
-              (currentStep === 5 && buddyForm.period.start === "")
-            }
-            className={`rounded-md px-4 py-3 ${
-              buddyForm.type !== ""
-                ? darkMode
-                  ? "bg-altSecondary text-darkBg"
-                  : "bg-secondary text-myWhite"
-                : "bg-myLightGray text-myGray"
-            }`}
-          >
-            {currentStep === 7
-              ? trad[lang].bingeBuddy.finish
-              : currentStep === 6 && buddyForm.type === "movie"
-              ? trad[lang].bingeBuddy.finish
-              : trad[lang].bingeBuddy.next}
-          </button>
-        )}
-      </div>
     </div>
   );
 }

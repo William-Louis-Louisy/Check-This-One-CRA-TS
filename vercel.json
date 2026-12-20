@@ -1,0 +1,33 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "rewrites": [
+    {
+      "source": "/api/:path*",
+      "destination": "https://check-this-one-api.check-this-one.com/:path*"
+    },
+    {
+      "source": "/:path*",
+      "destination": "/index.html"
+    }
+  ],
+  "headers": [
+    {
+      "source": "/api/:path*",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "private, no-store"
+        }
+      ]
+    }
+  ],
+  "buildCommand": "node -e 'for (const n of [\"REACT_APP_TMDB_API_KEY\",\"REACT_APP_TMDB_MOVIE_URL\",\"REACT_APP_TMDB_SHOWS_URL\"]) { if (!process.env[n]?.trim()) { console.error(\"Configuration production manquante : \"+n); process.exitCode=1; } }' && REACT_APP_API_URL=/api npm run build",
+  "installCommand": "npm ci --ignore-scripts --no-audit --no-fund",
+  "framework": "vite",
+  "outputDirectory": "dist",
+  "git": {
+    "deploymentEnabled": {
+      "qa/cto11-12-web-20261220": false
+    }
+  }
+}

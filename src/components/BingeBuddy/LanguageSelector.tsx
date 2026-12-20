@@ -27,22 +27,23 @@ function LanguageSelector({
         {trad[lang].bingeBuddy.steps.step3}
       </h4>
 
-      {/* Answer choices */}
-      <div className="flex flex-row flex-wrap items-center justify-center gap-4">
+      <p className="text-center text-sm" id="buddy-language-help">{trad[lang].bingeBuddy.languageHelp}</p>
+      <fieldset aria-describedby="buddy-language-help" className="flex w-full flex-wrap justify-center gap-4">
+        <legend className="sr-only">{trad[lang].bingeBuddy.criterionLanguage}</legend>
         {languages.map((language) => (
           <AnswerItem
             key={language.value}
-            property="language"
+            property={language}
             propertyId={language.value}
-            label={language[`name_${lang}`]}
+            label={lang === "fr" ? language.name_fr : language.name_en}
             darkMode={darkMode}
             form={buddyForm}
             setForm={setBuddyForm}
-            condition={buddyForm.language === language.value}
-            formKey="language"
+            condition={buddyForm.languages.includes(language.value)}
+            formKey="languages"
           />
         ))}
-      </div>
+      </fieldset>
     </>
   );
 }

@@ -13,6 +13,9 @@ function useGenres(type, apiKey, language) {
   useEffect(() => {
     if (!type || !apiKey || !language) return;
 
+    const controller = new AbortController();
+    setGenres([]);
+    setError(null);
     const fetchGenres = async () => {
       setIsLoading(true);
 
@@ -20,18 +23,21 @@ function useGenres(type, apiKey, language) {
         const response = await axios.get(
           `https://api.themoviedb.org/3/genre/${type}/list`,
           {
+            signal: controller.signal,
+            timeout: 10000,
             params: { api_key: apiKey, language },
           }
         );
-        setGenres(response.data.genres);
+        if (!controller.signal.aborted) setGenres(response.data.genres);
       } catch (error) {
-        setError(error);
+        if (!controller.signal.aborted) setError(error);
       } finally {
-        setIsLoading(false);
+        if (!controller.signal.aborted) setIsLoading(false);
       }
     };
 
-    fetchGenres();
+    void fetchGenres();
+    return () => controller.abort();
   }, [type, apiKey, language]);
 
   return { genres, isLoading, error };

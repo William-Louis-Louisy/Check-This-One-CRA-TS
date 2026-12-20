@@ -12,7 +12,7 @@ import YoutubeSearch from "../pages/YoutubeSearch";
 import TvShowsSearch from "../pages/TvShowsSearch";
 import TvShowDetails from "../pages/TvShowDetails";
 import NavBar from "../components/Navigation/NavBar";
-import { BrowserRouter, Route, Routes } from "react-router-dom";
+import { BrowserRouter, Route, Routes } from "react-router";
 import PodcastsSearch from "../pages/PodcastsSearch";
 import UserLikedLists from "../pages/UserLikedLists";
 import ListDetails from "../pages/ListDetails";
@@ -29,7 +29,11 @@ import BingeBuddy from "../pages/BingeBuddy";
 import ScrollToTop from "../components/Common/ScrollToTop";
 
 export default function PublicRoutes() {
-  const { user } = useContext(UserContext);
+  const { user, authReady } = useContext(UserContext);
+
+  // Avoid briefly presenting a private route as 404 before the cookie
+  // session has been restored after a page reload.
+  if (!authReady) return null;
 
   return (
     <BrowserRouter>
@@ -84,7 +88,7 @@ export default function PublicRoutes() {
         )}
 
         {/* --- ADMIN ROUTES --- */}
-        {user && user?.user_name === "admin" && (
+        {user && user?.role === "admin" && (
           <>
             <Route path="adminDashboard" element={<AdminDashboard />} />
           </>

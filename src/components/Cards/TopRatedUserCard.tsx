@@ -1,5 +1,5 @@
 import React from "react";
-import { Link } from "react-router-dom";
+import { Link } from "react-router";
 import trad from "../../lang/traduction";
 
 function TopRatedUserCard({ img, name, likes_nb, lang, user_id, darkMode }) {

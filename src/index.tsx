@@ -1,3 +1,4 @@
+import "./utils/configureApi";
 import React from "react";
 import ReactDOM from "react-dom/client";
 import "../src/styles/index.css";
@@ -6,7 +7,7 @@ import App from "./App";
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {
     navigator.serviceWorker.register(
-      `${process.env.PUBLIC_URL}/service-worker.js`
+      `${import.meta.env.BASE_URL}service-worker.js`
     );
   });
 }

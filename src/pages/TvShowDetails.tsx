@@ -1,7 +1,8 @@
-import { ClipboardListIcon, EyeIcon } from "@heroicons/react/outline";
+import { listMediaScope } from "../utils/listMediaIdentity";
+import { ClipboardListIcon } from "@heroicons/react/outline";
 import axios from "axios";
-import React, { useContext, useState, useEffect } from "react";
-import { Link, useParams } from "react-router-dom";
+import React, { useCallback, useContext, useState, useEffect } from "react";
+import { Link, useLocation, useParams } from "react-router";
 import CastCard from "../components/Cards/CastCard";
 import PageLoader from "../components/Common/PageLoader";
 import AddToList from "../components/Modals/AddToList";
@@ -10,7 +11,7 @@ import Tabs from "../components/Navigation/Tabs";
 import { AppContext } from "../contexts/AppContext";
 import { UserContext } from "../contexts/UserContext";
 import trad from "../lang/traduction";
-import { IMovieProvider } from "../types/MovieProvider";
+import TitleWatchProviders from "../components/Common/TitleWatchProviders";
 import { IShowDetails } from "../types/ShowDetails";
 import { ISuggestedShow } from "../types/SuggestedShow";
 import { formatDateUsToFr } from "../utils/DateFormater";
@@ -18,7 +19,8 @@ import { handleLang } from "../utils/RequestLanguageHandler";
 
 function TvShowDetails() {
   // GET MOVIE ID FROM URL
-  const tvShowId = useParams();
+  const tvParam = useParams().tvShowId;
+  const watchCountry = useLocation().state?.watchCountry;
   // GET LANG FROM CONTEXT
   const { lang, darkMode } = useContext(AppContext);
   // GET USER FROM CONTEXT
@@ -26,15 +28,12 @@ function TvShowDetails() {
   // STATES
   const [lists, setLists] = useState([]);
   const [open, setOpen] = useState(false);
-  const [listsCount, setListsCount] = useState<Number>(0);
+  const [, setListsCount] = useState<number>(0);
   const [show, setShow] = useState<IShowDetails>();
   const [contentToList, setContentToList] = useState();
   const [contentTitle, setContentTitle] = useState("");
   const [openNewList, setOpenNewList] = useState(false);
-  const [watchProviders, setWatchProviders] = useState();
-  const [selectedCountry, setSelectedCountry] = useState("FR");
   const [similarShows, setSimilarShows] = useState<ISuggestedShow[]>([]);
-  const [filteredProviders, setFilteredProviders] = useState<IMovieProvider>();
   const [loading, setLoading] = useState(true);
   const [cast, setCast] = useState([]);
   const [dataDisplayed, setDataDisplayed] = useState("informations");
@@ -54,13 +53,13 @@ function TvShowDetails() {
   ];
 
   // GET SHOW BY ID
-  const getShow = async () => {
-    if (tvShowId) {
+  const getShow = useCallback(async () => {
+    if (tvParam) {
       try {
         const data = await axios.get(
-          `${process.env.REACT_APP_TMDB_SHOWS_URL}/${
-            tvShowId.tvShowId
-          }?api_key=${process.env.REACT_APP_TMDB_API_KEY}&language=${handleLang(
+          `${import.meta.env.REACT_APP_TMDB_SHOWS_URL}/${
+            tvParam
+          }?api_key=${import.meta.env.REACT_APP_TMDB_API_KEY}&language=${handleLang(
             lang
           )}`
         );
@@ -71,53 +70,32 @@ function TvShowDetails() {
         setLoading(false);
       }
     }
-  };
+  }, [tvParam, lang]);
 
   // GET ALL LISTS COUNT THAT CONTAIN A PROVIDER ID
-  const getListsCount = async () => {
-    if (tvShowId) {
+  const getListsCount = useCallback(async () => {
+    if (tvParam) {
       try {
         const data = await axios.get(
-          `${process.env.REACT_APP_API_URL}/lists/getCountByProviderId/${tvShowId.tvShowId}`
+          `${import.meta.env.REACT_APP_API_URL}/lists/getCountByProviderId/${encodeURIComponent(tvParam)}`,
+          { params: listMediaScope("show") }
         );
         setListsCount(data.data.count);
       } catch (error) {
         console.error(error);
       }
     }
-  };
-
-  // GET WATCH PROVIDERS BY SHOW ID
-  const getWatchProviders = async () => {
-    if (tvShowId) {
-      try {
-        const data = await axios.get(
-          `${process.env.REACT_APP_TMDB_SHOWS_URL}/${tvShowId.tvShowId}/watch/providers?api_key=${process.env.REACT_APP_TMDB_API_KEY}`
-        );
-        setWatchProviders(data.data.results);
-      } catch (error) {
-        console.error(error);
-      }
-    }
-  };
-
-  // FILTER WATCH PROVIDERS BY COUNTRY
-  const filterWatchProviders = () => {
-    if (watchProviders) {
-      const filteredWatchProviders = watchProviders[selectedCountry];
-      setFilteredProviders(filteredWatchProviders);
-    }
-  };
+  }, [tvParam]);
 
   // GET SIMILAR SHOWS BY SHOW ID
-  const getSimilarMovies = async () => {
-    if (tvShowId) {
+  const getSimilarMovies = useCallback(async () => {
+    if (tvParam) {
       try {
         const data = await axios.get(
-          `${process.env.REACT_APP_TMDB_SHOWS_URL}/${
-            tvShowId.tvShowId
+          `${import.meta.env.REACT_APP_TMDB_SHOWS_URL}/${
+            tvParam
           }/similar?api_key=${
-            process.env.REACT_APP_TMDB_API_KEY
+            import.meta.env.REACT_APP_TMDB_API_KEY
           }&language=${handleLang(lang)}&page=1`
         );
         setSimilarShows(data.data.results);
@@ -125,17 +103,17 @@ function TvShowDetails() {
         console.error(error);
       }
     }
-  };
+  }, [tvParam, lang]);
 
   // GET CAST BY SHOW ID
-  const getCast = async () => {
-    if (tvShowId) {
+  const getCast = useCallback(async () => {
+    if (tvParam) {
       try {
         const data = await axios.get(
-          `${process.env.REACT_APP_TMDB_SHOWS_URL}/${
-            tvShowId.tvShowId
+          `${import.meta.env.REACT_APP_TMDB_SHOWS_URL}/${
+            tvParam
           }/credits?api_key=${
-            process.env.REACT_APP_TMDB_API_KEY
+            import.meta.env.REACT_APP_TMDB_API_KEY
           }&language=${handleLang(lang)}`
         );
         setCast(data.data.cast);
@@ -143,34 +121,29 @@ function TvShowDetails() {
         console.error(error);
       }
     }
-  };
+  }, [tvParam, lang]);
 
   useEffect(() => {
     getShow();
-    getWatchProviders();
     getSimilarMovies();
     getListsCount();
     getCast();
-  }, [tvShowId, lang]);
-
-  useEffect(() => {
-    filterWatchProviders();
-  }, [watchProviders, selectedCountry]);
+  }, [getShow, getListsCount, getSimilarMovies, getCast]);
 
   // GET LISTS BY USER ID
-  const getLists = async () => {
+  const getLists = useCallback(async () => {
     try {
       const data = await axios.get(
-        `${process.env.REACT_APP_API_URL}/lists/getByUserId/${user?.id}?paginate=false`
+        `${import.meta.env.REACT_APP_API_URL}/lists/getByUserId/${user?.id}?paginate=false`
       );
       setLists(data.data.results);
     } catch (error) {
       console.error(error);
     }
-  };
+  }, [user?.id]);
   useEffect(() => {
     if (user?.id) getLists();
-  }, [user?.id]);
+  }, [getLists, user?.id]);
 
   // ADD SHOW TO LIST
   const handleAddToList = (content) => {
@@ -257,93 +230,8 @@ function TvShowDetails() {
             <h5 className="mb-3 w-full border-b border-primary text-lg font-medium leading-6 text-primary">
               {trad[lang].movieDetails.streamingProviders}
             </h5>
-            {/* Country selector */}
-            <div className="flex w-full flex-col items-start gap-1">
-              <label htmlFor="location" className="block text-sm font-medium">
-                {trad[lang].movieDetails.selectYourLocation}
-              </label>
-              <select
-                id="location"
-                name="location"
-                className={`mt-1 block w-full rounded-md ${
-                  darkMode ? "bg-darkQuin" : "bg-white"
-                } border-gray-300 py-2 pl-3 pr-10 text-base focus:border-primary focus:outline-none focus:ring-0 sm:text-sm`}
-                defaultValue={lang === "fr" ? "FR" : "US"}
-                onChange={(e) => setSelectedCountry(e.target.value)}
-              >
-                <option value="AR">Argentina</option>
-                <option value="AT">Austria</option>
-                <option value="AU">Australia</option>
-                <option value="BB">Barbados</option>
-                <option value="BG">Bulgaria</option>
-                <option value="BO">Bolivia</option>
-                <option value="BR">Brazil</option>
-                <option value="BS">Bahamas</option>
-                <option value="CA">Canada</option>
-                <option value="CH">Switzerland</option>
-                <option value="CL">Chile</option>
-                <option value="CO">Colombia</option>
-                <option value="CR">Costa Rica</option>
-                <option value="CZ">Czech Republic</option>
-                <option value="DE">Germany</option>
-                <option value="DK">Denmark</option>
-                <option value="DO">Dominican Republic</option>
-                <option value="EC">Ecuador</option>
-                <option value="ES">Spain</option>
-                <option value="FI">Finland</option>
-                <option value="FR">France</option>
-                <option value="GB">United Kingdom</option>
-                <option value="GF">French Guiana</option>
-                <option value="GT">Guatemala</option>
-                <option value="HK">Hong Kong</option>
-                <option value="HN">Honduras</option>
-                <option value="HU">Hungary</option>
-                <option value="ID">Indonesia</option>
-                <option value="IE">Ireland</option>
-                <option value="JM">Jamaica</option>
-                <option value="MD">Moldova</option>
-                <option value="MX">Mexico</option>
-                <option value="MY">Malaysia</option>
-                <option value="NL">Netherlands</option>
-                <option value="NO">Norway</option>
-                <option value="NZ">New Zealand</option>
-                <option value="PA">Panama</option>
-                <option value="PE">Peru</option>
-                <option value="PH">Philippines</option>
-                <option value="PL">Poland</option>
-                <option value="PT">Portugal</option>
-                <option value="PY">Paraguay</option>
-                <option value="RO">Romania</option>
-                <option value="SE">Sweden</option>
-                <option value="SG">Singapore</option>
-                <option value="SK">Slovakia</option>
-                <option value="SV">El Salvador</option>
-                <option value="TH">Thailand</option>
-                <option value="TT">Trinidad and Tobago</option>
-                <option value="TW">Taiwan</option>
-                <option value="US">United States</option>
-                <option value="UY">Uruguay</option>
-                <option value="VE">Venezuela</option>
-              </select>
-            </div>
-            {/* Divider */}
-            <div className="my-3 h-[1px] w-full bg-gray-300"></div>
-
-            {/* Providers */}
-            <div className="flex flex-row flex-wrap items-center justify-center gap-2">
-              {filteredProviders?.flatrate?.length > 0 ? (
-                filteredProviders?.flatrate?.map((provider) => (
-                  <img
-                    key={`provider-${provider.provider_id}`}
-                    src={"https://image.tmdb.org/t/p/w500" + provider.logo_path}
-                    className="h-12 rounded-md"
-                    alt=""
-                  />
-                ))
-              ) : (
-                <span>{trad[lang].movieDetails.noProvider}</span>
-              )}
-            </div>
+            <TitleWatchProviders key={tvParam} id={tvParam} type="tv" lang={lang}
+              darkMode={darkMode} initialCountry={watchCountry} />
           </div>
         </div>
 
@@ -501,7 +389,7 @@ function TvShowDetails() {
       </div>
       {/* ADD TO LIST MODAL */}
       {user?.id && (
-        <AddToList
+        <AddToList mediaType="show"
           open={open}
           setOpen={setOpen}
           contentToList={contentToList}

@@ -2,8 +2,7 @@ import axios from "axios";
 import trad from "../lang/traduction";
 import { AppContext } from "../contexts/AppContext";
 import { useContext, useEffect, useState } from "react";
-import { ExclamationCircleIcon } from "@heroicons/react/solid";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router";
 import { toast } from "react-toastify";
 import { EyeIcon, EyeOffIcon } from "@heroicons/react/outline";
 import { debounce } from "lodash";
@@ -63,7 +62,7 @@ function SignUp() {
         } else {
           try {
             const usernameResponse = await axios.get(
-              `${process.env.REACT_APP_API_URL}/users/check-username-availability`,
+              `${import.meta.env.REACT_APP_API_URL}/users/check-username-availability`,
               { params: { user_name: signupForm.username } }
             );
             if (!usernameResponse.data.available) {
@@ -88,7 +87,7 @@ function SignUp() {
           } else {
             try {
               const emailResponse = await axios.get(
-                `${process.env.REACT_APP_API_URL}/users/check-email-availability`,
+                `${import.meta.env.REACT_APP_API_URL}/users/check-email-availability`,
                 { params: { email: signupForm.email } }
               );
               if (!emailResponse.data.available) {
@@ -134,7 +133,7 @@ function SignUp() {
   const postData = async () => {
     try {
       const { data } = await axios.post(
-        `${process.env.REACT_APP_API_URL}/register`,
+        `${import.meta.env.REACT_APP_API_URL}/register`,
         {
           user_name: signupForm.username,
           email: signupForm.email,

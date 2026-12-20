@@ -45,7 +45,7 @@ function CreateListForm({
   const postNewList = async () => {
     try {
       await axios.post(
-        `${process.env.REACT_APP_API_URL}/list/create/${user?.id}`,
+        `${import.meta.env.REACT_APP_API_URL}/list/create/${user?.id}`,
         newListForm
       );
       toast.success(`${trad[lang].toasts.success.listCreated}`, {

@@ -1,5 +1,3 @@
-import { TrashIcon } from "@heroicons/react/outline";
-import axios from "axios";
 import React from "react";
 import trad from "../../lang/traduction";
 
@@ -17,7 +15,7 @@ function UsersTable({
   // DELETE USER
   // const deleteUser = async (id: string) => {
   //   try {
-  //     await axios.delete(`${process.env.REACT_APP_API_URL}/user/delete/${id}`);
+  //     await axios.delete(`${import.meta.env.REACT_APP_API_URL}/user/delete/${id}`);
   //     getTotalUsers();
   //   } catch (error) {
   //     console.error(error);

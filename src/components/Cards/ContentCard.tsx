@@ -30,7 +30,7 @@ function ContentCard({ data, lang, userId, refetch }) {
     if (userId) {
       try {
         await axios.put(
-          `${process.env.REACT_APP_API_URL}/content/${data?.id}/seen/${userId}`
+          `${import.meta.env.REACT_APP_API_URL}/content/${data?.id}/seen/${userId}`
         );
 
         refetch();

@@ -1,10 +1,11 @@
 import axios from "axios";
 import React, { useContext, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router";
 import { toast } from "react-toastify";
 import { AppContext } from "../contexts/AppContext";
 import { UserContext } from "../contexts/UserContext";
 import trad from "../lang/traduction";
+import { setCsrfToken } from "../utils/csrfToken";
 
 function Login() {
   const navigate = useNavigate();
@@ -20,14 +21,16 @@ function Login() {
   const login = async () => {
     try {
       const { data } = await axios.post(
-        `${process.env.REACT_APP_API_URL}/login`,
+        `${import.meta.env.REACT_APP_API_URL}/login`,
         {
           email: loginForm.email,
           password: loginForm.password,
         }
       );
-      if (data) {
-        storeUser(data.user);
+      if (data?.user && data?.csrfToken) {
+        setCsrfToken(data.csrfToken);
+        await storeUser(data.user);
+        navigate("/");
         toast.success(`${trad[lang].toasts.success.login}`, {
           position: "top-right",
           autoClose: 2500,
@@ -47,8 +50,6 @@ function Login() {
         pauseOnHover: false,
         theme: darkMode ? "dark" : "light",
       });
-    } finally {
-      navigate("/");
     }
   };
 

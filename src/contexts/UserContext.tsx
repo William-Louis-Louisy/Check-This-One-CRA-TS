@@ -3,6 +3,7 @@ import React, {
   Dispatch,
   SetStateAction,
   useEffect,
+  useCallback,
   useState,
   useContext,
 } from "react";
@@ -10,6 +11,8 @@ import axios from "axios";
 import trad from "../lang/traduction";
 import { toast } from "react-toastify";
 import { AppContext } from "./AppContext";
+import { clearLegacyAuth } from "../utils/authToken";
+import { clearCsrfToken, setCsrfToken } from "../utils/csrfToken";
 
 export interface IUser {
   id: number;
@@ -20,6 +23,7 @@ export interface IUser {
   city?: string;
   introduction?: string;
   catchline?: string;
+  role?: "user" | "admin";
   seenContent?: any[];
   seenCount?: number;
 }
@@ -36,6 +40,7 @@ export interface INotifs {
 
 export type UserContextType = {
   user: IUser;
+  authReady: boolean;
   setUser: Dispatch<SetStateAction<IUser>>;
   storeUser: (value: IUser) => void;
   logout: () => void;
@@ -47,115 +52,99 @@ export type UserContextType = {
 
 export const UserContext = createContext<UserContextType | null>(null);
 
+const anonymousUser: IUser = {
+  id: 0,
+  email: "",
+  user_name: "",
+  avatar: "",
+  country: "",
+  city: "",
+  introduction: "",
+  catchline: "",
+};
+
 export const UserProvider = ({ children }: { children: React.ReactNode }) => {
   const { lang, darkMode } = useContext(AppContext);
+  const [user, setUser] = useState<IUser>(anonymousUser);
+  const [authReady, setAuthReady] = useState(false);
+  const [notifications, setNotifications] = useState<INotifs[]>([]);
+  const userId = user.id;
 
-  const storedUser = JSON.parse(localStorage.getItem("user")) || {
-    id: 0,
-    email: "",
-    user_name: "",
-    avatar: "",
-    country: "",
-    city: "",
-    introduction: "",
-    catchline: "",
-  };
-
-  const [user, setUser] = useState<IUser>(storedUser);
-  const [notifications, setNotifications] = useState<INotifs[]>();
-
-  // STORE USER IN ASYNC STORAGE
-  const storeUser = async (value: IUser) => {
-    try {
-      await localStorage.setItem("user", JSON.stringify(value));
-      setUser(value);
-    } catch (error) {
-      console.error(error);
-      console.error("Error while storing user");
-    }
-  };
-
-  // GET USER FROM ASYNC STORAGE
-  const getUser = async () => {
-    try {
-      const storedUser = await localStorage.getItem("user");
-      if (storedUser) {
-        setUser(JSON.parse(storedUser));
-      }
-    } catch (error) {
-      console.error(error);
-    }
-  };
-  useEffect(() => {
-    getUser();
+  const storeUser = useCallback((value: IUser) => {
+    setUser(value);
   }, []);
 
-  // REFETCH USER FROM DB
-  const refetchUser = async () => {
+  const getUser = useCallback(async () => {
+    // Never trust a cached identity or persist a credential in browser storage.
+    clearLegacyAuth();
     try {
       const { data } = await axios.get(
-        `${process.env.REACT_APP_API_URL}/user/${user.id}`
+        `${import.meta.env.REACT_APP_API_URL}/session`
       );
-      if (data) {
+      if (data?.user && data?.csrfToken) {
+        setCsrfToken(data.csrfToken);
         storeUser(data.user);
+      } else {
+        clearCsrfToken();
+        setUser(anonymousUser);
       }
-    } catch (error) {
-      console.error(error);
+    } catch {
+      // 401 is expected for an anonymous browser.
+      clearCsrfToken();
+      setUser(anonymousUser);
+    } finally {
+      setAuthReady(true);
     }
-  };
+  }, [storeUser]);
 
   useEffect(() => {
-    if (user?.id && user?.id !== 0) {
-      refetchUser();
-    }
-  }, [user?.id]);
+    getUser();
+  }, [getUser]);
 
-  // GET USER NOTIFICATIONS
-  const getUserNotifications = async () => {
+  const refetchUser = useCallback(async () => {
     try {
-      if (user && user.id !== 0) {
-        const data = await axios.get(
-          `${process.env.REACT_APP_API_URL}/user/${user.id}/notifications/unseen`
-        );
-        setNotifications(data.data.notifications);
-      }
+      if (!userId) return;
+      const { data } = await axios.get(
+        `${import.meta.env.REACT_APP_API_URL}/user/${userId}`
+      );
+      if (data?.user) storeUser({ ...user, ...data.user });
     } catch (error) {
       console.error(error);
     }
-  };
+  }, [userId, user, storeUser]);
+
+  // Server session is authoritative. A partial profile response must not
+  // replace the current session's role/email with public defaults.
+  const getUserNotifications = useCallback(async () => {
+    if (!userId) return;
+    try {
+      const { data } = await axios.get(
+        `${import.meta.env.REACT_APP_API_URL}/user/${userId}/notifications/unseen`
+      );
+      setNotifications(data.notifications || []);
+    } catch (error) {
+      console.error(error);
+    }
+  }, [userId]);
 
   useEffect(() => {
-    if (user?.id) {
-      getUserNotifications();
+    if (!userId || !authReady) return;
+    getUserNotifications();
+    const interval = setInterval(getUserNotifications, 60000);
+    return () => clearInterval(interval);
+  }, [userId, authReady, getUserNotifications]);
 
-      const notificationInterval = setInterval(() => {
-        getUserNotifications();
-      }, 60000);
-      return () => {
-        clearInterval(notificationInterval);
-      };
-    }
-  }, [user?.id]);
+  const resetUser = useCallback(() => {
+    setUser(anonymousUser);
+    setNotifications([]);
+    clearCsrfToken();
+    clearLegacyAuth();
+  }, []);
 
-  // RESET USER
-  const resetUser = () => {
-    setUser({
-      id: 0,
-      email: "",
-      user_name: "",
-      avatar: "",
-      country: "",
-      city: "",
-      introduction: "",
-      catchline: "",
-    });
-    localStorage.removeItem("user");
-  };
-
-  // LOGOUT
   const logout = async () => {
     try {
-      await axios.get(`${process.env.REACT_APP_API_URL}/logout`);
+      await axios.post(`${import.meta.env.REACT_APP_API_URL}/logout`);
+      resetUser();
       toast.success(`${trad[lang].toasts.success.logout}`, {
         position: "top-right",
         autoClose: 2500,
@@ -164,10 +153,11 @@ export const UserProvider = ({ children }: { children: React.ReactNode }) => {
         pauseOnHover: false,
         theme: darkMode ? "dark" : "light",
       });
-      await resetUser();
       window.location.replace("/");
     } catch (error) {
-      console.error(error);
+      // HttpOnly cookies cannot be deleted by JavaScript. Do not falsely
+      // claim that logout succeeded when server revocation could not be verified.
+      console.error("Server-side logout not confirmed", error);
       toast.error(`${trad[lang].toasts.error.logout}`, {
         position: "top-right",
         autoClose: 2500,
@@ -183,6 +173,7 @@ export const UserProvider = ({ children }: { children: React.ReactNode }) => {
     <UserContext.Provider
       value={{
         user,
+        authReady,
         setUser,
         storeUser,
         logout,

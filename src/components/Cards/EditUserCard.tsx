@@ -1,6 +1,6 @@
 import axios from "axios";
 import React, { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router";
 import { toast } from "react-toastify";
 import { IUser } from "../../contexts/UserContext";
 import trad from "../../lang/traduction";
@@ -35,7 +35,7 @@ function EditUserCard({
   const updateProfile = async () => {
     if (user.id) {
       try {
-        await axios.put(`${process.env.REACT_APP_API_URL}/update/${user.id}`, {
+        await axios.put(`${import.meta.env.REACT_APP_API_URL}/update/${user.id}`, {
           username: profileForm.username,
           country: profileForm.country,
           city: profileForm.city,
@@ -100,7 +100,7 @@ function EditUserCard({
               imagesOnly={true}
               multiple={false}
               locale={lang === "fr" ? "fr" : "en"}
-              publicKey={process.env.REACT_APP_UPLOADCARE_PUBLIC_KEY}
+              publicKey={import.meta.env.REACT_APP_UPLOADCARE_PUBLIC_KEY}
               onChange={(file: any) => {
                 setProfileForm({
                   ...profileForm,

@@ -1,0 +1,9 @@
+[
+{"id":89905,"nom":"Normal People","imdb":"tt9059760","langue":"en","debut":"2020-04-26","genres":[18],"durees":[30],"offresFR":{"flatrate":[],"rent":[58],"buy":[2,58],"free":[],"ads":[]}},
+{"id":124834,"nom":"Heartstopper","imdb":"tt10638036","langue":"en","debut":"2022-04-22","genres":[18],"durees":[],"offresFR":{"flatrate":[8,1796],"rent":[],"buy":[],"free":[],"ads":[]}},
+{"id":94796,"nom":"Crash Landing on You","imdb":"tt10850932","langue":"ko","debut":"2019-12-14","genres":[18,35],"durees":[],"offresFR":{"flatrate":[8,1796],"rent":[],"buy":[],"free":[],"ads":[]}},
+{"id":154825,"nom":"Business Proposal","imdb":"tt14819828","langue":"ko","debut":"2022-02-28","genres":[35,18],"durees":[61],"offresFR":{"flatrate":[8,1796],"rent":[],"buy":[],"free":[],"ads":[]}},
+{"id":83412,"nom":"Plan cœur","imdb":"tt9170638","langue":"fr","debut":"2018-12-07","genres":[35],"durees":[30],"offresFR":{"flatrate":[8,1796],"rent":[],"buy":[],"free":[],"ads":[]}},
+{"id":240667,"nom":"Un jour","imdb":"tt16283804","langue":"en","debut":"2024-02-08","genres":[18],"durees":[],"offresFR":{"flatrate":[8,1796],"rent":[],"buy":[],"free":[],"ads":[]}},
+{"id":250670,"nom":"Maxton Hall : Le Monde qui nous sépare","imdb":"tt27792190","langue":"de","debut":"2024-05-09","genres":[18],"durees":[],"offresFR":{"flatrate":[119,2100],"rent":[],"buy":[],"free":[],"ads":[]}}
+]

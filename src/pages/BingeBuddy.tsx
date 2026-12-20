@@ -1,6 +1,6 @@
-import { useContext } from "react";
+import { useContext, useState } from "react";
 import trad from "../lang/traduction";
-import { AppContext } from "../contexts/AppContext";
+import { AppContext, IBuddyForm } from "../contexts/AppContext";
 import StepsDisplay from "../components/BingeBuddy/StepsDisplay";
 import ResultsDisplay from "../components/BingeBuddy/ResultsDisplay";
 import BuddyBot from "../components/BingeBuddy/BuddyBot";
@@ -18,14 +18,30 @@ function BingeBuddy() {
     page,
     setPage,
     totalPages,
+    setTotalPages,
+    setTotalResults,
     buddyForm,
     setBuddyForm,
   } = useContext(AppContext);
 
+  const [beforeEdit, setBeforeEdit] = useState<IBuddyForm>();
+  const startSearch = () => {
+    const { start, end } = buddyForm.runtime;
+    if (buddyForm.confirmProviders || !buddyForm.type || (start !== null && end !== null && start > end)) return;
+    setBeforeEdit(undefined);
+    setResults([]);
+    setTotalPages(0);
+    setTotalResults(0);
+    setPage(1);
+    setCurrentStep(0);
+    setIsFinished(true);
+  };
+
   return (
     <div
+      style={{ colorScheme: darkMode ? "dark" : "light" }}
       className={`flex h-full min-h-screen flex-col items-center ${
-        darkMode ? "bg-darkBg" : "bg-myLightGray"
+        darkMode ? "bg-darkBg text-gray-300" : "bg-myLightGray text-smokyBlack"
       } py-16 `}
     >
       <div className="relative w-full border-b border-primary px-4 py-5 sm:flex sm:items-center sm:justify-between lg:w-[70%] lg:px-0">
@@ -57,6 +73,13 @@ function BingeBuddy() {
             setBuddyForm={setBuddyForm}
             currentStep={currentStep}
             setCurrentStep={setCurrentStep}
+            onSearch={startSearch}
+            onCancelEdit={beforeEdit ? () => {
+              setBuddyForm(beforeEdit);
+              setBeforeEdit(undefined);
+              setCurrentStep(0);
+              setIsFinished(true);
+            } : undefined}
           />
         </div>
 
@@ -74,6 +97,11 @@ function BingeBuddy() {
           totalPages={totalPages}
           buddyForm={buddyForm}
           setBuddyForm={setBuddyForm}
+          onEdit={() => {
+            setBeforeEdit(buddyForm);
+            setCurrentStep(5);
+            setIsFinished(false);
+          }}
         />
       </div>
     </div>

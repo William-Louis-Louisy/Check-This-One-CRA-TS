@@ -1,4 +1,5 @@
-import { Fragment, useRef, useState, useEffect } from "react";
+import { listMediaScope, ListMediaType } from "../../utils/listMediaIdentity";
+import { Fragment, useRef, useState } from "react";
 import { Dialog, Transition } from "@headlessui/react";
 import { ClipboardListIcon } from "@heroicons/react/outline";
 import trad from "../../lang/traduction";
@@ -13,6 +14,7 @@ function AddToList({
   open,
   setOpen,
   contentToList,
+  mediaType,
   contentTitle,
   lang,
   user,
@@ -23,14 +25,6 @@ function AddToList({
 }) {
   const cancelButtonRef = useRef(null);
   const [selectedList, setSelectedList] = useState<ISelectedList[]>([]);
-
-  // HANDLE CONTENT TYPE
-  const handleContentType = (content) => {
-    if (content?.podcast) return "podcast";
-    if (content?.release_date) return "movie";
-    if (content?.first_air_date) return "show";
-    if (content?.etag) return "youtube";
-  };
 
   // HANDLE CLOSE MODAL
   const handleClose = () => {
@@ -49,11 +43,11 @@ function AddToList({
   // FOR EACH LIST, ADD CONTENT TO LIST
   const handleAddContentToList = async (listId) => {
     try {
-      await axios.put(`${process.env.REACT_APP_API_URL}/${listId}/content`, {
+      await axios.put(`${import.meta.env.REACT_APP_API_URL}/${listId}/content`, {
         provider_id: contentToList.id,
         title: contentTitle,
         poster_path: contentToList.poster_path,
-        type: handleContentType(contentToList),
+        ...listMediaScope(mediaType as ListMediaType),
       });
       toast.success(`${trad[lang].toasts.success.contentAddedToList}`, {
         position: "top-right",

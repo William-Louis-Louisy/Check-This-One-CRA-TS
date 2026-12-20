@@ -8,23 +8,24 @@ import {
 
 export interface IBuddyForm {
   type: string;
-  watchProvider: string[];
-  language: string;
+  watchProvider: number[];
+  confirmProviders?: boolean;
+  languages: string[];
   genre: number[];
+  romanceSelection?: boolean;
   period: { start: string; end: string };
-  runtime: { start: number; end: number };
-  runtimeTv: { start: number; end: number };
+  periodMode?: "all" | "current" | "custom";
+  runtime: { start: number | null; end: number | null };
   binge: boolean;
   userLocation: string;
 }
 export const defaultBuddyForm: IBuddyForm = {
   type: "",
   watchProvider: [],
-  language: "",
+  languages: [],
   genre: [],
-  period: { start: "1950-01-01", end: `${new Date().getFullYear()}-12-31` },
-  runtime: { start: 0, end: 480 },
-  runtimeTv: { start: 0, end: 180 },
+  period: { start: "", end: "" },
+  runtime: { start: null, end: null },
   binge: false,
   userLocation: "FR",
 };
@@ -48,7 +49,7 @@ type AppContextType = {
   totalPages: number;
   setTotalPages: Dispatch<SetStateAction<number>>;
   buddyForm: IBuddyForm;
-  setBuddyForm: any;
+  setBuddyForm: Dispatch<SetStateAction<IBuddyForm>>;
   totalResults: number;
   setTotalResults: Dispatch<SetStateAction<number>>;
 };

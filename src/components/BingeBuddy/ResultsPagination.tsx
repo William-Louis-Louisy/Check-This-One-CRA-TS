@@ -1,6 +1,5 @@
 import { Dispatch, SetStateAction } from "react";
 import trad from "../../lang/traduction";
-import useRecommendations from "../../hooks/useRecommendations";
 import { scrollToTop } from "../../utils/UsefullFunctions";
 
 interface IResultsPaginationProps {
@@ -34,12 +33,13 @@ function ResultsPagination({
     }
   };
 
-  if (page === totalPages) return null;
+  if (totalPages <= 1) return null;
 
   return (
-    <div className="flex w-full flex-row items-center justify-between px-4 lg:w-3/5">
+    <nav aria-label={trad[lang].bingeBuddy.pagination} className="flex w-full flex-row items-center justify-between px-4 lg:w-3/5">
       {/* Previous button */}
       <button
+        type="button"
         disabled={page === 1}
         className={`${
           (darkMode && page === 1) || page === 1
@@ -62,14 +62,15 @@ function ResultsPagination({
             : "bg-myWhite text-secondary"
         } h-10 border-t border-b px-4 py-2`}
       >
-        {page}
+        {page} / {totalPages}
       </span>
 
       {/* Next button */}
       <button
-        disabled={page === totalPages}
+        type="button"
+        disabled={page >= totalPages}
         className={`${
-          (darkMode && page === totalPages) || page === totalPages
+          (darkMode && page >= totalPages) || page >= totalPages
             ? "cursor-not-allowed text-gray-300"
             : darkMode
             ? "text-altSecondary hover:text-primary"
@@ -81,7 +82,7 @@ function ResultsPagination({
       >
         {trad[lang].global.next}
       </button>
-    </div>
+    </nav>
   );
 }
 

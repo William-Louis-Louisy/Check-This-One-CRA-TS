@@ -21,13 +21,13 @@ function GenreSelector({
   setBuddyForm,
 }: IGenreSelectorProps) {
   const { genres, isLoading } = useGenres(
-    buddyForm.type,
-    process.env.REACT_APP_TMDB_API_KEY,
-    handleLang
+    currentStep === 4 ? buddyForm.type : "",
+    import.meta.env.REACT_APP_TMDB_API_KEY,
+    handleLang(lang)
   );
 
   if (currentStep !== 4) return null;
-  if (isLoading) return <p>Loading...</p>;
+  const copy = trad[lang].bingeBuddy;
 
   return (
     <>
@@ -37,7 +37,7 @@ function GenreSelector({
         {trad[lang].bingeBuddy.steps.step4}
       </h4>
 
-      {/* Answer choices */}
+      {isLoading && <p role="status">{copy.loadingGenres}</p>}
       <div className="flex flex-row flex-wrap items-center justify-center gap-4">
         {genres?.map((genre) => (
           <AnswerItem
@@ -52,7 +52,15 @@ function GenreSelector({
             label={genre.name}
           />
         ))}
+        {buddyForm.type === "tv" && (
+          <AnswerItem property="romanceSelection" propertyId="romanceSelection" formKey="romanceSelection"
+            form={buddyForm} setForm={setBuddyForm} darkMode={darkMode}
+            condition={Boolean(buddyForm.romanceSelection)} label={copy.romanceSelection} />
+        )}
       </div>
+      {buddyForm.type === "tv" && buddyForm.romanceSelection && (
+        <p className="text-center text-sm">{copy.romanceSelectionHelp}</p>
+      )}
     </>
   );
 }

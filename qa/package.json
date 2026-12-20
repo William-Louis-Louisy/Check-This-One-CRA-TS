@@ -1,0 +1,16 @@
+{
+  "name": "cto-web-quality",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "lint:web": "cd .. && node qa/node_modules/eslint/bin/eslint.js --config qa/eslint.config.mjs src",
+    "test:browser": "node bingebuddy-fixture.cjs"
+  },
+  "devDependencies": {
+    "eslint": "9.39.5",
+    "eslint-plugin-react": "7.37.5",
+    "playwright": "1.62.1",
+    "typescript": "5.9.3",
+    "typescript-eslint": "8.76.0"
+  }
+}

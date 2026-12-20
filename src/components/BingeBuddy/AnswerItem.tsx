@@ -33,6 +33,7 @@ function AnswerItem({
     setForm({
       ...form,
       watchProvider: newProviders,
+      confirmProviders: false,
     });
   };
 
@@ -54,15 +55,28 @@ function AnswerItem({
       handleProviders();
     } else if (formKey === "genre") {
       handleGenres();
-    } else if (formKey === "runtime") {
-      // Add more conditions here
-      setForm({
-        ...form,
-        runtime: {
-          start: property.start_value,
-          end: property.end_value,
-        },
-      });
+    } else if (formKey === "languages") {
+      setForm(previous => ({
+        ...previous,
+        languages: previous.languages.includes(propertyId)
+          ? previous.languages.filter(language => language !== propertyId)
+          : [...previous.languages, propertyId],
+      }));
+    } else if (formKey === "romanceSelection") {
+      setForm(previous => ({ ...previous, romanceSelection: !previous.romanceSelection }));
+    } else if (formKey === "type") {
+      if (form.type !== propertyId) {
+        setForm({
+          ...form,
+          type: propertyId,
+          genre: [],
+          romanceSelection: false,
+          runtime: { start: null, end: null },
+          watchProvider: [],
+          confirmProviders: form.confirmProviders || form.watchProvider.length > 0,
+        });
+      }
+
     } else {
       setForm({
         ...form,
@@ -72,7 +86,9 @@ function AnswerItem({
   };
 
   return (
-    <div
+    <button
+      type="button"
+      aria-pressed={condition}
       onClick={handleAnswer}
       className={`flex aspect-square cursor-pointer select-none flex-col items-center justify-center gap-2 rounded-md p-4 text-center text-sm ${
         !picture ? "h-24 w-24" : "h-32 w-32"
@@ -93,12 +109,12 @@ function AnswerItem({
           className={`h-10 rounded-md ${
             condition && "border-2 border-primary"
           }`}
-          alt={property.provider_name}
+          alt=""
         />
       )}
       {property.icon && <property.icon className="h-5 w-5 lg:h-7 lg:w-7" />}
-      <p>{label}</p>
-    </div>
+      <span>{label}</span>
+    </button>
   );
 }
 

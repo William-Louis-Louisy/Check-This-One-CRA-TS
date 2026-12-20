@@ -1,0 +1,42 @@
+name: CTO Web quality (isolated)
+on:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: cto-web-quality-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    env:
+      REACT_APP_API_URL: /api
+      REACT_APP_TMDB_API_KEY: fixture-only-not-a-real-key
+      REACT_APP_TMDB_MOVIE_URL: https://api.themoviedb.org/3/movie
+      REACT_APP_TMDB_SHOWS_URL: https://api.themoviedb.org/3/tv
+      REACT_APP_TMDB_SEARCH_URL: https://api.themoviedb.org/3/search/movie
+      REACT_APP_TMDB_SHOWS_SEARCH_URL: https://api.themoviedb.org/3/search/tv
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7.1.0
+        with:
+          node-version: '22'
+          package-manager-cache: false
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npm ci --prefix qa --ignore-scripts --no-audit --no-fund
+      - run: node qa/node_modules/eslint/bin/eslint.js --config qa/eslint.config.mjs src
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+      - run: npm audit --omit=dev --audit-level=high
+      - run: npm audit --audit-level=high
+      - run: npm audit --prefix qa --audit-level=high
+      - run: node qa/node_modules/playwright/cli.js install --with-deps chromium
+      - name: BingeBuddy browser regression with synthetic catalogue
+        env:
+          CTO_WEB_ROOT: ${{ github.workspace }}/dist
+        run: node qa/bingebuddy-fixture.cjs

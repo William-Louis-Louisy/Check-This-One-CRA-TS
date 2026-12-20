@@ -1,15 +1,15 @@
 import axios from "axios";
+import { providerItems, providerSearchUrl } from "../utils/providerSearch";
 import trad from "../lang/traduction";
 import { SearchIcon } from "@heroicons/react/solid";
 import { AppContext } from "../contexts/AppContext";
 import MovieCard from "../components/Cards/MovieCard";
 import { UserContext } from "../contexts/UserContext";
 import AddToList from "../components/Modals/AddToList";
-import { useContext, useState, useEffect } from "react";
+import { useCallback, useContext, useState, useEffect } from "react";
 import { handleLang } from "../utils/RequestLanguageHandler";
 import CreateListForm from "../components/Modals/CreateListForm";
-import { useSearchParams } from "react-router-dom";
-import SearchInput from "../components/Common/SearchInput";
+import { useSearchParams } from "react-router";
 import { XIcon } from "@heroicons/react/outline";
 import PageLoader from "../components/Common/PageLoader";
 import { scrollToTop } from "../utils/UsefullFunctions";
@@ -18,6 +18,7 @@ function MoviesSearch() {
   const { lang, darkMode } = useContext(AppContext);
   const { user } = useContext(UserContext);
   const [loading, setLoading] = useState(true);
+  const [providerError, setProviderError] = useState(false);
   const [lists, setLists] = useState([]);
   const [open, setOpen] = useState(false);
   const [search, setSearch] = useSearchParams({ query: "a" });
@@ -42,24 +43,30 @@ function MoviesSearch() {
   };
 
   useEffect(() => {
-    const getMovies = async () => {
+    let active = true;
+    const searchProvider = async () => {
+      setProviderError(false);
       try {
-        const data = await axios.get(
-          `${process.env.REACT_APP_TMDB_SEARCH_URL}?api_key=${
-            process.env.REACT_APP_TMDB_API_KEY
-          }&query=${search.get("query")}&language=${handleLang(
-            lang
-          )}&page=${page}`
+        const url = providerSearchUrl(
+          import.meta.env.REACT_APP_TMDB_SEARCH_URL,
+          "api.themoviedb.org",
+          import.meta.env.REACT_APP_TMDB_API_KEY,
+          "api_key",
+          { query: search.get("query") ?? "a", language: handleLang(lang), page: String(page) },
         );
-        setMoviesData(data.data.results);
-      } catch (error) {
-        console.error(error);
+        const { data } = await axios.get(url);
+        if (active) setMoviesData(providerItems(data, "results"));
+      } catch {
+        if (active) {
+          setMoviesData([]);
+          setProviderError(true);
+        }
       } finally {
-        setLoading(false);
+        if (active) setLoading(false);
       }
     };
-
-    getMovies();
+    void searchProvider();
+    return () => { active = false; };
   }, [search, lang, page]);
 
   const handleAddToList = (content) => {
@@ -69,19 +76,19 @@ function MoviesSearch() {
   };
 
   // GET LISTS BY USER ID
-  const getLists = async () => {
+  const getLists = useCallback(async () => {
     try {
       const data = await axios.get(
-        `${process.env.REACT_APP_API_URL}/lists/getByUserId/${user?.id}?paginate=false`
+        `${import.meta.env.REACT_APP_API_URL}/lists/getByUserId/${user?.id}?paginate=false`
       );
       setLists(data.data.results);
     } catch (error) {
       console.error(error);
     }
-  };
+  }, [user?.id]);
   useEffect(() => {
     if (user?.id) getLists();
-  }, [user?.id]);
+  }, [getLists, user?.id]);
 
   if (loading) {
     return <PageLoader lang={lang} darkMode={darkMode} />;
@@ -141,6 +148,9 @@ function MoviesSearch() {
       </div>
 
       {/* RESULTS */}
+      {providerError && (
+        <p role="status">{lang === "fr" ? "La recherche est momentanément indisponible." : "Search is temporarily unavailable."}</p>
+      )}
       {moviesData.length > 0 ? (
         <div className="flex w-full flex-col items-center gap-8 sm:my-12 md:flex-row md:flex-wrap md:justify-center md:gap-10 lg:w-3/5 lg:min-w-[900px]">
           {moviesData?.map((movie) => (
@@ -154,7 +164,7 @@ function MoviesSearch() {
             />
           ))}
         </div>
-      ) : (
+      ) : !providerError ? (
         <p
           className={`${
             darkMode ? "text-gray-300" : "text-gray-700"
@@ -162,7 +172,7 @@ function MoviesSearch() {
         >
           {trad[lang].global.noResults}
         </p>
-      )}
+      ) : null}
 
       {/* PAGINATION */}
       {moviesData.length === 20 && (
@@ -218,7 +228,7 @@ function MoviesSearch() {
 
       {/* ADD TO LIST MODAL */}
       {user?.id && (
-        <AddToList
+        <AddToList mediaType="movie"
           open={open}
           setOpen={setOpen}
           contentToList={contentToList}
