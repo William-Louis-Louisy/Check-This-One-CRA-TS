@@ -2,7 +2,7 @@ import { FaTv, FaYoutube, FaFilm, FaPodcast } from "react-icons/fa";
 import trad from "../../lang/traduction";
 import { Fragment, useRef } from "react";
 import { Dialog, Transition } from "@headlessui/react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router";
 
 function ContentTypeSelect({ open, setOpen, darkMode, lang, setOpenNewList }) {
   const cancelButtonRef = useRef(null);

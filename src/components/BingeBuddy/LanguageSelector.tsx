@@ -1,3 +1,4 @@
+import type { AppLanguage } from "../../lang/traduction";
 import trad from "../../lang/traduction";
 import { Dispatch, SetStateAction } from "react";
 import { languages } from "../../utils/BingeBuddy";
@@ -5,7 +6,7 @@ import { IBuddyForm } from "../../contexts/AppContext";
 import AnswerItem from "./AnswerItem";
 
 interface ILanguageSelectorProps {
-  lang: string;
+  lang: AppLanguage;
   darkMode: boolean;
   currentStep: number;
   buddyForm: IBuddyForm;
@@ -23,26 +24,25 @@ function LanguageSelector({
 
   return (
     <>
-      <h4 className="text-lg font-medium text-primary">
+      <h2 id="buddy-step-heading" tabIndex={-1} className="text-lg font-medium text-accentText">
         {trad[lang].bingeBuddy.steps.step3}
-      </h4>
+      </h2>
 
-      {/* Answer choices */}
-      <div className="flex flex-row flex-wrap items-center justify-center gap-4">
+      <p className="text-center text-sm" id="buddy-language-help">{trad[lang].bingeBuddy.languageHelp}</p>
+      <fieldset aria-describedby="buddy-language-help" className="flex w-full flex-wrap justify-center gap-4">
+        <legend className="sr-only">{trad[lang].bingeBuddy.criterionLanguage}</legend>
         {languages.map((language) => (
           <AnswerItem
             key={language.value}
-            property="language"
             propertyId={language.value}
-            label={language[`name_${lang}`]}
+            label={lang === "fr" ? language.name_fr : language.name_en}
             darkMode={darkMode}
-            form={buddyForm}
             setForm={setBuddyForm}
-            condition={buddyForm.language === language.value}
-            formKey="language"
+            condition={buddyForm.languages.includes(language.value)}
+            formKey="languages"
           />
         ))}
-      </div>
+      </fieldset>
     </>
   );
 }

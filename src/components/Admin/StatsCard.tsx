@@ -1,3 +1,4 @@
+import type { AppLanguage } from "../../lang/traduction";
 import {
   HiOutlineViewList,
   HiOutlineHeart,
@@ -21,7 +22,7 @@ function StatsCard({
   setDataDisplayed,
 }: {
   darkMode: boolean;
-  lang: string;
+  lang: AppLanguage;
   totalUsers: number;
   totalLists: number;
   totalLikes: number;

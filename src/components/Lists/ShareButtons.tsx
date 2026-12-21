@@ -21,7 +21,7 @@ function ShareButtons({
   const encodedTitle = encodeURIComponent(title);
 
   const facebookShareUrl = `https://www.facebook.com/sharer/sharer.php?u=${encodedUrl}`;
-  const messengerShareUrl = `fb-messenger://share/?link=${encodedUrl}&app_id=${process.env.REACT_APP_MESSENGER_API_KEY}`;
+  const messengerShareUrl = `fb-messenger://share/?link=${encodedUrl}&app_id=${import.meta.env.REACT_APP_MESSENGER_API_KEY}`;
   const twitterShareUrl = `https://twitter.com/intent/tweet?url=${encodedUrl}&text=${encodedTitle}`;
   const whatsappShareUrl = `https://api.whatsapp.com/send?text=${encodedTitle}%20${encodedUrl}`;
   const redditShareUrl = `https://www.reddit.com/submit?url=${encodedUrl}&title=${encodedTitle}`;

@@ -1,3 +1,4 @@
+import { requestErrorMessage } from "../utils/requestErrorMessage";
 import { useContext, useState } from "react";
 import { AppContext } from "../contexts/AppContext";
 import trad from "../lang/traduction";
@@ -28,7 +29,7 @@ function ContactUs() {
   const postContactForm = async () => {
     try {
       const data = await axios.post(
-        `${process.env.REACT_APP_API_URL}/contact`,
+        `${import.meta.env.REACT_APP_API_URL}/contact`,
         {
           email: contactForm.email,
           subject: contactForm.subject,
@@ -46,8 +47,7 @@ function ContactUs() {
         });
       }
     } catch (error) {
-      console.error(error);
-      toast.error(`${trad[lang].toasts.error.messageSentError}`, {
+      toast.error(requestErrorMessage(error, lang, trad[lang].toasts.error.messageSentError), {
         position: "top-right",
         autoClose: 2500,
         hideProgressBar: false,

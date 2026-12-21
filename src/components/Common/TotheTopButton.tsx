@@ -26,7 +26,7 @@ function TotheTopButton() {
   const scrollToTop = () => {
     window.scrollTo({
       top: 0,
-      behavior: "smooth",
+      behavior: window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
     });
   };
 
@@ -34,7 +34,7 @@ function TotheTopButton() {
     <>
       {isVisible && (
         <button
-          title={trad[lang].global.goToTheTop}
+          type="button" aria-label={trad[lang].global.goToTheTop} title={trad[lang].global.goToTheTop}
           className={`fixed bottom-4 right-4 rounded-full p-2 ${
             darkMode
               ? "bg-altSecondary text-darkBg"
@@ -42,7 +42,7 @@ function TotheTopButton() {
           }`}
           onClick={scrollToTop}
         >
-          <ArrowUpIcon className="h-4 w-4 lg:h-5 lg:w-5" />
+          <ArrowUpIcon aria-hidden="true" className="h-4 w-4 lg:h-5 lg:w-5" />
         </button>
       )}
     </>

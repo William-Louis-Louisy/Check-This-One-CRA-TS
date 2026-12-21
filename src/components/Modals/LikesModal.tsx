@@ -2,7 +2,7 @@ import { Fragment } from "react";
 import trad from "../../lang/traduction";
 import { XIcon } from "@heroicons/react/outline";
 import { Dialog, Transition } from "@headlessui/react";
-import { Link } from "react-router-dom";
+import { Link } from "react-router";
 
 function LikesModal({ likes, lang, open, setOpen, darkMode }) {
   return (

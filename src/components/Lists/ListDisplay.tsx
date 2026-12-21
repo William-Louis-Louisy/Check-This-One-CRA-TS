@@ -1,5 +1,5 @@
 import axios from "axios";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import {
   ChevronLeftIcon,
   ChevronRightIcon,
@@ -12,7 +12,7 @@ import ContentCard from "../Cards/ContentCard";
 import { typeToIcon } from "../../utils/TypeToIcon";
 import { toast } from "react-toastify";
 import trad from "../../lang/traduction";
-import { Link, useLocation } from "react-router-dom";
+import { Link, useLocation } from "react-router";
 import CreatorDisplayCard from "../Modals/CreatorDisplayCard";
 import DeleteConfirmation from "../Modals/DeleteConfirmation";
 import LikesModal from "../Modals/LikesModal";
@@ -43,12 +43,13 @@ function ListDisplay({ list, lang, user, refetch, darkMode }) {
 
   // SHARE MODAL
   const [openShareModal, setOpenShareModal] = useState(false);
+  const creatorId = list?.creator_id;
 
   // HANDLE DELETE LIST
   const handleDeleteList = async () => {
     if (user) {
       try {
-        await axios.delete(`${process.env.REACT_APP_API_URL}/list/${list?.id}`);
+        await axios.delete(`${import.meta.env.REACT_APP_API_URL}/list/${list?.id}`);
         toast.success(`${trad[lang].toasts.success.listDeleted}`, {
           position: "top-right",
           autoClose: 2500,
@@ -74,25 +75,25 @@ function ListDisplay({ list, lang, user, refetch, darkMode }) {
   };
 
   // GET USER BY ID
-  const getUserById = async () => {
-    if (list) {
+  const getUserById = useCallback(async () => {
+    if (creatorId) {
       try {
         const data = await axios.get(
-          `${process.env.REACT_APP_API_URL}/user/${list?.creator_id}`
+          `${import.meta.env.REACT_APP_API_URL}/user/${creatorId}`
         );
         setCreator(data.data.user);
       } catch (error) {
         console.error(error);
       }
     }
-  };
+  }, [creatorId]);
 
   // LIST LIKES MANAGEMENT
   const handleLikes = async () => {
     if (user) {
       try {
         await axios.put(
-          `${process.env.REACT_APP_API_URL}/list/${list?.id}/like/${user}`
+          `${import.meta.env.REACT_APP_API_URL}/list/${list?.id}/like/${user}`
         );
         refetch();
       } catch (error) {
@@ -103,7 +104,7 @@ function ListDisplay({ list, lang, user, refetch, darkMode }) {
 
   useEffect(() => {
     getUserById();
-  }, [list]);
+  }, [getUserById]);
 
   // OPEN MODAL
   const openModal = (id: IListToDelete) => {

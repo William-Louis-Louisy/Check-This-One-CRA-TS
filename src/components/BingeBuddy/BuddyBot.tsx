@@ -31,7 +31,7 @@ function BuddyBot() {
               darkMode ? "text-gray-300" : "text-smokyBlack"
             } flex flex-col gap-1`}
           >
-            <p className="font-semibold">{trad[lang].bingeBuddy.results}</p>
+            <h2 id="buddy-results-heading" tabIndex={-1} className="font-semibold">{trad[lang].bingeBuddy.results}</h2>
           </div>
         </div>
       )}

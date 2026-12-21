@@ -1,4 +1,4 @@
-import React from "react";
+import type { AppLanguage } from "../../lang/traduction";
 import Poster from "../../assets/avatar-ph.png";
 
 function CastCard({
@@ -8,13 +8,15 @@ function CastCard({
   role,
   imageUrl,
   darkMode,
+  lang,
 }: {
   id: number;
   name: string;
   department: string;
   role: string;
-  imageUrl: string;
+  imageUrl: string | null;
   darkMode: boolean;
+  lang: AppLanguage;
 }) {
   return (
     <li
@@ -36,15 +38,15 @@ function CastCard({
           {name}
         </h3>
         <dl className="mt-1 flex flex-grow flex-col justify-between">
-          <dt className="sr-only">Role</dt>
+          <dt className="sr-only">{lang === "fr" ? "Rôle" : "Role"}</dt>
           <dd
             className={`text-sm ${
-              darkMode ? "text-gray-400" : "text-gray-500"
-            } text-gray-500`}
+              darkMode ? "text-gray-300" : "text-gray-600"
+            }`}
           >
             {role}
           </dd>
-          <dt className="sr-only">Department</dt>
+          <dt className="sr-only">{lang === "fr" ? "Département" : "Department"}</dt>
           <dd className="mt-3">
             <span
               className={`rounded-full px-2 py-1 text-xs font-medium ${

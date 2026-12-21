@@ -1,3 +1,4 @@
+import { youtubeVideoId } from "../../domain/media/youtube";
 import he from "he";
 import trad from "../../lang/traduction";
 
@@ -35,7 +36,7 @@ function YoutubeVideoCard({ item, lang, addToList, darkMode, user }) {
           }`}
         >
           <a
-            href={`https://www.youtube.com/watch?v=${item.id.videoId}`}
+            href={`https://www.youtube.com/watch?v=${youtubeVideoId(item.id)}`}
             target="_blank"
             rel="noopener noreferrer"
             className={`inline-flex w-1/2 items-center justify-center gap-2 border-r p-2 text-sm font-medium shadow-sm duration-150 hover:text-primary focus:outline-none focus:ring-0 focus:ring-offset-0 ${

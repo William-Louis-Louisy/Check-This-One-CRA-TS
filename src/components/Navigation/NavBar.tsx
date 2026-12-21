@@ -11,7 +11,7 @@ import Logo from "../Logo";
 import LangToggle from "../LangToggle";
 import trad from "../../lang/traduction";
 import { Fragment, useContext } from "react";
-import { Link, useLocation } from "react-router-dom";
+import { Link, useLocation } from "react-router";
 import { AppContext } from "../../contexts/AppContext";
 import { UserContext } from "../../contexts/UserContext";
 import { Disclosure, Menu, Transition } from "@headlessui/react";
@@ -73,17 +73,17 @@ function NavBar() {
 
   return (
     <Disclosure
-      as="nav"
+      as="nav" aria-label={lang === "fr" ? "Navigation principale" : "Main navigation"}
       className={`fixed z-[50] w-full ${
         darkMode ? "bg-darkTert" : "bg-myWhite"
       } shadow-xl`}
     >
-      {({ open }) => (
+      {({ open, close }) => (
         <>
           <div className="flex flex-row items-center justify-between px-2 sm:px-4 md:justify-center lg:px-8">
             <div className="flex h-16 w-full justify-between md:w-4/5">
               <div className="flex px-2 lg:px-0">
-                <Link to="/" className="flex flex-shrink-0 items-center">
+                <Link to="/" aria-label={trad[lang].navbar.home + " CTO"} className="flex flex-shrink-0 items-center">
                   <Logo />
                 </Link>
                 <div className="hidden lg:ml-6 lg:flex lg:space-x-8">
@@ -93,11 +93,10 @@ function NavBar() {
                       to={tab.link}
                       className={classNames(
                         tab.current
-                          ? "border-primary text-primary hover:border-primary hover:text-primary"
-                          : "border-transparent",
-                        darkMode && !tab.current
-                          ? "text-altSecondary hover:border-altSecondary hover:text-altSecondary"
-                          : "border-transparent text-secondary hover:border-secondary hover:text-secondary",
+                          ? "border-primary text-accentText hover:border-primary"
+                          : darkMode
+                          ? "border-transparent text-altSecondary hover:border-altSecondary"
+                          : "border-transparent text-secondary hover:border-secondary",
                         "inline-flex items-center border-b-2 px-1 pt-1 text-sm font-medium duration-150"
                       )}
                       aria-current={tab.current ? "page" : undefined}
@@ -168,7 +167,7 @@ function NavBar() {
                               to="/userProfile"
                               className={classNames(
                                 darkMode ? "text-gray-300" : "text-myBlack",
-                                "block px-4 py-2 text-sm hover:text-primary"
+                                "block px-4 py-2 text-sm hover:text-accentText"
                               )}
                             >
                               {trad[lang].navbar.myProfile}
@@ -184,7 +183,7 @@ function NavBar() {
                                 to="/adminDashboard"
                                 className={classNames(
                                   darkMode ? "text-gray-300" : "text-myBlack",
-                                  "block px-4 py-2 text-sm hover:text-primary"
+                                  "block px-4 py-2 text-sm hover:text-accentText"
                                 )}
                               >
                                 {trad[lang].navbar.admin}
@@ -199,7 +198,7 @@ function NavBar() {
                               to="/userLists"
                               className={classNames(
                                 darkMode ? "text-gray-300" : "text-myBlack",
-                                "block px-4 py-2 text-sm hover:text-primary"
+                                "block px-4 py-2 text-sm hover:text-accentText"
                               )}
                             >
                               {trad[lang].navbar.myLists}
@@ -212,7 +211,7 @@ function NavBar() {
                               to="/userLikedLists"
                               className={classNames(
                                 darkMode ? "text-gray-300" : "text-myBlack",
-                                "block px-4 py-2 text-sm hover:text-primary"
+                                "block px-4 py-2 text-sm hover:text-accentText"
                               )}
                             >
                               {trad[lang].navbar.userLikedLists}
@@ -226,7 +225,7 @@ function NavBar() {
                               onClick={() => logout()}
                               className={classNames(
                                 darkMode ? "text-gray-300" : "text-myBlack",
-                                "block px-4 py-2 text-sm hover:text-primary"
+                                "block px-4 py-2 text-sm hover:text-accentText"
                               )}
                             >
                               {trad[lang].navbar.logout}
@@ -259,7 +258,8 @@ function NavBar() {
 
           {/* MOBILE - MAIN MENU */}
           <Disclosure.Panel
-            className={`absolute z-50 h-screen w-full lg:hidden ${
+            onKeyDown={event => { if (event.key === "Escape") {event.stopPropagation();close();} }}
+            className={`absolute z-50 h-[calc(100dvh-4rem)] w-full overflow-y-auto overscroll-contain lg:hidden ${
               darkMode ? "bg-darkTert" : "bg-myWhite"
             }`}
           >
@@ -268,9 +268,10 @@ function NavBar() {
               <Disclosure.Button
                 as="a"
                 href="/"
+                aria-current={pathname === "/" ? "page" : undefined}
                 className={classNames(
                   (darkMode && pathname === "/") || pathname === "/"
-                    ? "border-primary text-primary"
+                    ? "border-primary text-accentText"
                     : darkMode
                     ? "border-transparent text-altSecondary"
                     : "border-transparent text-secondary",
@@ -284,9 +285,10 @@ function NavBar() {
                   as="a"
                   key={i}
                   href={`/${t.link}`}
+                  aria-current={t.current ? "page" : undefined}
                   className={classNames(
                     (darkMode && t.current) || t.current
-                      ? "border-primary text-primary"
+                      ? "border-primary text-accentText"
                       : darkMode
                       ? "border-transparent text-altSecondary"
                       : "border-transparent text-secondary",

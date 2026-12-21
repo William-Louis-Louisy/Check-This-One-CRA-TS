@@ -1,12 +1,12 @@
 import axios from "axios";
 import trad from "../lang/traduction";
-import { Link } from "react-router-dom";
+import { Link } from "react-router";
 import Poster from "../assets/poster.jpg";
 import Slider from "../components/Common/Slider";
 import { AppContext } from "../contexts/AppContext";
 import { UserContext } from "../contexts/UserContext";
 import LazyImage from "../components/Common/LazyImage";
-import { useContext, useEffect, useState } from "react";
+import { useCallback, useContext, useEffect, useState } from "react";
 import PageLoader from "../components/Common/PageLoader";
 import { FaClipboardList, FaRobot } from "react-icons/fa";
 import CreateListForm from "../components/Modals/CreateListForm";
@@ -26,50 +26,50 @@ function Home() {
   const [openSelect, setOpenSelect] = useState(false);
 
   // GET UPOCOMING MOVIES
-  const getUpcomingMovies = async () => {
+  const getUpcomingMovies = useCallback(async () => {
     try {
       const data = await axios.get(
-        `${process.env.REACT_APP_TMDB_MOVIE_URL}/upcoming?api_key=${
-          process.env.REACT_APP_TMDB_API_KEY
+        `${import.meta.env.REACT_APP_TMDB_MOVIE_URL}/upcoming?api_key=${
+          import.meta.env.REACT_APP_TMDB_API_KEY
         }&language=${handleLang(lang)}&page=1&region=${handleCountry(lang)}`
       );
       setUpcomingMovies(data.data.results);
     } catch (error) {
       console.error(error);
     }
-  };
+  }, [lang]);
 
   // GET TOP RATED SHOWS
-  const getTopRatedShows = async () => {
+  const getTopRatedShows = useCallback(async () => {
     try {
       const data = await axios.get(
-        `${process.env.REACT_APP_TMDB_SHOWS_URL}/top_rated?api_key=${
-          process.env.REACT_APP_TMDB_API_KEY
+        `${import.meta.env.REACT_APP_TMDB_SHOWS_URL}/top_rated?api_key=${
+          import.meta.env.REACT_APP_TMDB_API_KEY
         }&language=${handleLang(lang)}&page=1`
       );
       setTopRatedShows(data.data.results);
     } catch (error) {
       console.error(error);
     }
-  };
+  }, [lang]);
 
   // GET TOP USERS
-  const getTopUsers = async () => {
+  const getTopUsers = useCallback(async () => {
     try {
       const data = await axios.get(
-        `${process.env.REACT_APP_API_URL}/lists/getMostLiked`
+        `${import.meta.env.REACT_APP_API_URL}/lists/getMostLiked`
       );
       setTopUsers(data.data);
     } catch (error) {
       console.error(error);
     }
-  };
+  }, []);
 
   useEffect(() => {
     getUpcomingMovies();
     getTopRatedShows();
     getTopUsers();
-  }, [lang]);
+  }, [getUpcomingMovies, getTopRatedShows, getTopUsers]);
 
   if (!upcomingMovies || !topRatedShows) {
     <PageLoader lang={lang} darkMode={darkMode} />;

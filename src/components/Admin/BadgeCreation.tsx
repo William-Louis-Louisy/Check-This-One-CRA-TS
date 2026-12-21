@@ -1,3 +1,4 @@
+import type { AppLanguage } from "../../lang/traduction";
 import trad from "../../lang/traduction";
 import { RiMedalLine } from "react-icons/ri";
 import { Dispatch, Fragment, SetStateAction, useRef, useState } from "react";
@@ -19,7 +20,7 @@ function BadgeCreation({
   open,
   setOpen,
 }: {
-  lang: string;
+  lang: AppLanguage;
   darkMode: boolean;
   open: boolean;
   setOpen: Dispatch<SetStateAction<boolean>>;
@@ -110,7 +111,7 @@ function BadgeCreation({
                           multiple={false}
                           locale={lang === "fr" ? "fr" : "en"}
                           publicKey={
-                            process.env.REACT_APP_UPLOADCARE_PUBLIC_KEY
+                            import.meta.env.REACT_APP_UPLOADCARE_PUBLIC_KEY
                           }
                           onChange={(file: any) => {
                             setBadgeForm({

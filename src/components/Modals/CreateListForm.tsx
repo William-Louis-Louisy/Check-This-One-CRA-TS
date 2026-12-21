@@ -1,3 +1,6 @@
+import type { ChangeEvent, Dispatch, SetStateAction } from "react";
+import type { AppLanguage } from "../../lang/traduction";
+import { appendTag, ListTag } from "../../domain/lists/selection";
 import axios from "axios";
 import { toast } from "react-toastify";
 import trad from "../../lang/traduction";
@@ -6,22 +9,16 @@ import { Fragment, useRef, useState } from "react";
 import { Dialog, Transition } from "@headlessui/react";
 import { ClipboardListIcon, XIcon } from "@heroicons/react/outline";
 
-function CreateListForm({
-  openNewList,
-  setOpenNewList,
-  lang,
-  user,
-  open,
-  setOpen,
-  refetch = undefined,
-  darkMode,
-}) {
-  const cancelButtonRef = useRef(null);
-  const [newListForm, setNewListForm] = useState({
-    title: "",
-    description: "",
-    tags: [],
-  });
+type Props = {
+  openNewList:boolean; setOpenNewList:Dispatch<SetStateAction<boolean>>;
+  lang:AppLanguage; user:{id:number};
+  open:boolean; setOpen:Dispatch<SetStateAction<boolean>>;
+  refetch?:()=>void | Promise<void>; darkMode:boolean;
+};
+type NewListForm={title:string;description:string;tags:ListTag[]};
+function CreateListForm({openNewList,setOpenNewList,lang,user,setOpen,refetch,darkMode}:Props) {
+  const cancelButtonRef = useRef<HTMLButtonElement>(null);
+  const [newListForm, setNewListForm] = useState<NewListForm>({title:"",description:"",tags:[]});
 
   // ON CLOSE MODAL
   const onClose = () => {
@@ -45,7 +42,7 @@ function CreateListForm({
   const postNewList = async () => {
     try {
       await axios.post(
-        `${process.env.REACT_APP_API_URL}/list/create/${user?.id}`,
+        `${import.meta.env.REACT_APP_API_URL}/list/create/${user?.id}`,
         newListForm
       );
       toast.success(`${trad[lang].toasts.success.listCreated}`, {
@@ -57,8 +54,8 @@ function CreateListForm({
         theme: darkMode ? "dark" : "light",
       });
       openSecondModal();
+      refetch?.();
     } catch (error) {
-      console.error(error);
       toast.error(`${trad[lang].toasts.error.listCreatedError}`, {
         position: "top-right",
         autoClose: 2500,
@@ -67,18 +64,12 @@ function CreateListForm({
         pauseOnHover: false,
         theme: darkMode ? "dark" : "light",
       });
-    } finally {
-      refetch();
     }
   };
 
-  const handleTagSelect = (e) => {
-    const selectedTag = tagsList.find((tag) => tag.name === e.target.value);
-
-    setNewListForm({
-      ...newListForm,
-      tags: [...newListForm.tags, selectedTag],
-    });
+  const handleTagSelect = (event: ChangeEvent<HTMLSelectElement>) => {
+    const tag = tagsList.find(item=>item.name === event.target.value);
+    setNewListForm(previous=>({...previous,tags:appendTag(previous.tags,tag)}));
   };
 
   return (

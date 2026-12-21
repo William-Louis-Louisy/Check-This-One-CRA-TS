@@ -1,5 +1,5 @@
+import { requestErrorMessage } from "../utils/requestErrorMessage";
 import { useContext, useState } from "react";
-import { useNavigate } from "react-router-dom";
 import { AppContext } from "../contexts/AppContext";
 import { MailIcon } from "@heroicons/react/outline";
 import trad from "../lang/traduction";
@@ -14,7 +14,7 @@ function ForgottenPassword() {
   const sendResetMail = async () => {
     try {
       const response = await axios.post(
-        `${process.env.REACT_APP_API_URL}/reset-password`,
+        `${import.meta.env.REACT_APP_API_URL}/reset-password`,
         {
           email: mail,
           lang: lang,
@@ -31,8 +31,7 @@ function ForgottenPassword() {
         });
       }
     } catch (error) {
-      console.error(error);
-      toast.error(`${trad[lang].toasts.error.emailSentError}`, {
+      toast.error(requestErrorMessage(error, lang, trad[lang].toasts.error.emailSentError), {
         position: "top-right",
         autoClose: 2500,
         hideProgressBar: false,

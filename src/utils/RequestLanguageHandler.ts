@@ -1,17 +1,10 @@
+import { catalogueLocale } from "../domain/bingeBuddy/models";
+
 // LANGUAGE HANDLER
-export const handleLang = (lang) => {
-  switch (lang) {
-    case "fr":
-      return "fr-FR";
-    case "en":
-      return "en-US";
-    default:
-      return "en-US";
-  }
-};
+export const handleLang = catalogueLocale;
 
 // ISO 3166-1 HANDLER
-export const handleCountry = (lang) => {
+export const handleCountry = (lang: string) => {
   switch (lang) {
     case "fr":
       return "FR";

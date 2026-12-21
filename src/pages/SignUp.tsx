@@ -1,9 +1,9 @@
+import { requestErrorMessage } from "../utils/requestErrorMessage";
 import axios from "axios";
 import trad from "../lang/traduction";
 import { AppContext } from "../contexts/AppContext";
 import { useContext, useEffect, useState } from "react";
-import { ExclamationCircleIcon } from "@heroicons/react/solid";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router";
 import { toast } from "react-toastify";
 import { EyeIcon, EyeOffIcon } from "@heroicons/react/outline";
 import { debounce } from "lodash";
@@ -63,18 +63,14 @@ function SignUp() {
         } else {
           try {
             const usernameResponse = await axios.get(
-              `${process.env.REACT_APP_API_URL}/users/check-username-availability`,
+              `${import.meta.env.REACT_APP_API_URL}/users/check-username-availability`,
               { params: { user_name: signupForm.username } }
             );
             if (!usernameResponse.data.available) {
               errorMessage = trad[lang].signup.usernameAlreadyExists;
             }
           } catch (error) {
-            console.error(
-              "Erreur lors de la vérification du nom d'utilisateur:",
-              error
-            );
-            errorMessage = trad[lang].signup.verificationError;
+            errorMessage = requestErrorMessage(error, lang, trad[lang].signup.verificationError);
           }
         }
         break;
@@ -88,18 +84,14 @@ function SignUp() {
           } else {
             try {
               const emailResponse = await axios.get(
-                `${process.env.REACT_APP_API_URL}/users/check-email-availability`,
+                `${import.meta.env.REACT_APP_API_URL}/users/check-email-availability`,
                 { params: { email: signupForm.email } }
               );
               if (!emailResponse.data.available) {
                 errorMessage = trad[lang].signup.emailAlreadyExists;
               }
             } catch (error) {
-              console.error(
-                "Erreur lors de la vérification de l'email:",
-                error
-              );
-              errorMessage = trad[lang].signup.verificationError;
+              errorMessage = requestErrorMessage(error, lang, trad[lang].signup.verificationError);
             }
           }
         }
@@ -134,7 +126,7 @@ function SignUp() {
   const postData = async () => {
     try {
       const { data } = await axios.post(
-        `${process.env.REACT_APP_API_URL}/register`,
+        `${import.meta.env.REACT_APP_API_URL}/register`,
         {
           user_name: signupForm.username,
           email: signupForm.email,
@@ -155,8 +147,7 @@ function SignUp() {
         console.error("Error creating account!");
       }
     } catch (error) {
-      console.error(error);
-      toast.error(`${trad[lang].toasts.error.signup}`, {
+      toast.error(requestErrorMessage(error, lang, trad[lang].toasts.error.signup), {
         position: "top-right",
         autoClose: 2500,
         hideProgressBar: false,

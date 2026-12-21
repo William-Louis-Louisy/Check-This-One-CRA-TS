@@ -1,36 +1,32 @@
-import { Fragment, useRef, useState, useEffect } from "react";
+import type { ListMediaType } from "../../utils/listMediaIdentity";
+import { contentForList, ListOption, ListSelectionContent, toggleListSelection } from "../../domain/lists/selection";
+import type { AppLanguage } from "../../lang/traduction";
+import type { Dispatch, SetStateAction } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 import { Dialog, Transition } from "@headlessui/react";
 import { ClipboardListIcon } from "@heroicons/react/outline";
 import trad from "../../lang/traduction";
 import axios from "axios";
 import { toast } from "react-toastify";
 
-interface ISelectedList {
-  id: number;
-}
+type Props = {
+  open:boolean;
+  setOpen:Dispatch<SetStateAction<boolean>>;
+  contentToList?:ListSelectionContent;
+  mediaType:ListMediaType;
+  contentTitle?:string;
+  lang:AppLanguage;
+  user?:{id:number}; // retained for existing call sites
+  openNewList?:boolean;
+  setOpenNewList:Dispatch<SetStateAction<boolean>>;
+  lists:ListOption[];
+  darkMode:boolean;
+};
 
-function AddToList({
-  open,
-  setOpen,
-  contentToList,
-  contentTitle,
-  lang,
-  user,
-  openNewList,
-  setOpenNewList,
-  lists,
-  darkMode,
-}) {
-  const cancelButtonRef = useRef(null);
-  const [selectedList, setSelectedList] = useState<ISelectedList[]>([]);
-
-  // HANDLE CONTENT TYPE
-  const handleContentType = (content) => {
-    if (content?.podcast) return "podcast";
-    if (content?.release_date) return "movie";
-    if (content?.first_air_date) return "show";
-    if (content?.etag) return "youtube";
-  };
+function AddToList({open,setOpen,contentToList,mediaType,contentTitle,lang,user,setOpenNewList,lists,darkMode}: Props) {
+  const cancelButtonRef = useRef<HTMLButtonElement>(null);
+  const [selectedList, setSelectedList] = useState<number[]>([]);
+  useEffect(()=>setSelectedList([]),[user?.id]);
 
   // HANDLE CLOSE MODAL
   const handleClose = () => {
@@ -47,14 +43,11 @@ function AddToList({
   };
 
   // FOR EACH LIST, ADD CONTENT TO LIST
-  const handleAddContentToList = async (listId) => {
+  const handleAddContentToList = async (listId:number) => {
     try {
-      await axios.put(`${process.env.REACT_APP_API_URL}/${listId}/content`, {
-        provider_id: contentToList.id,
-        title: contentTitle,
-        poster_path: contentToList.poster_path,
-        type: handleContentType(contentToList),
-      });
+      if (!contentToList || !contentTitle) throw new Error("Missing media");
+      await axios.put(`${import.meta.env.REACT_APP_API_URL}/${listId}/content`,
+        contentForList(mediaType, contentToList, contentTitle));
       toast.success(`${trad[lang].toasts.success.contentAddedToList}`, {
         position: "top-right",
         autoClose: 5000,
@@ -64,7 +57,6 @@ function AddToList({
         theme: darkMode ? "dark" : "light",
       });
     } catch (error) {
-      console.error(error);
       toast.error(`${trad[lang].toasts.error.contentAddedToListError}`, {
         position: "top-right",
         autoClose: 5000,
@@ -78,15 +70,10 @@ function AddToList({
 
   // HANDLE ADD CONTENT TO LIST
   const handleAddContent = () => {
-    if (selectedList.length === 0) return;
-    if (selectedList.length === 1) {
-      handleAddContentToList(selectedList[0]);
-    }
-    if (selectedList.length > 1) {
-      selectedList.forEach((list) => {
-        handleAddContentToList(list);
-      });
-    }
+    const available = new Set(lists.map(list=>list.id));
+    const validSelection = selectedList.filter(id=>available.has(id));
+    if (validSelection.length === 0) return;
+    validSelection.forEach(list => { void handleAddContentToList(list); });
     handleClose();
   };
 
@@ -157,37 +144,38 @@ function AddToList({
                   <div className="my-4 h-[1px] w-full bg-gray-200"></div>
                   <div className="mt-2">
                     <fieldset>
+                      <legend className="sr-only">{trad[lang].modals.lists}</legend>
                       <div className="flex w-full flex-row items-center justify-between">
-                        <legend
+                        <span aria-hidden="true"
                           className={`w-full text-left text-lg font-medium ${
                             darkMode ? "text-gray-300" : "text-gray-900"
                           }`}
                         >
                           {trad[lang].modals.lists} :
-                        </legend>
+                        </span>
                         <button
                           onClick={() => handleOpenNewList()}
                           className={`whitespace-nowrap rounded-md border px-3 py-2 text-sm ${
                             darkMode
                               ? "border-altSecondary bg-darkTert text-altSecondary"
                               : "border-secondary bg-myWhite text-secondary"
-                          } duration-150 hover:border-primary hover:text-primary sm:px-4 sm:text-base`}
+                          } duration-150 hover:border-primary hover:text-accentText sm:px-4 sm:text-base`}
                         >
                           {trad[lang].modals.createNewList}
                         </button>
                       </div>
 
                       <div className="card mt-4 max-h-[208px] divide-y divide-gray-200 overflow-y-scroll border-t border-b border-gray-200">
-                        {lists.map((item, itemIdx) => (
+                        {lists.map((item) => (
                           <div
-                            key={itemIdx}
+                            key={item.id}
                             className="relative flex items-start py-4 "
                           >
                             <div className="min-w-0 flex-1 text-sm">
                               <label
                                 htmlFor={`item-${item.id}`}
                                 className={`select-none font-medium ${
-                                  darkMode ? "text-gray-400" : "text-gray-700"
+                                  darkMode ? "text-gray-300" : "text-gray-700"
                                 }`}
                               >
                                 {item.title}
@@ -200,23 +188,13 @@ function AddToList({
                                 type="checkbox"
                                 className={`mr-4 h-4 w-4 rounded-sm focus:ring-0 focus:ring-offset-0 ${
                                   darkMode
-                                    ? "border-altSecondary bg-darkQuin text-primary"
-                                    : "border-secondary bg-myWhite text-primary"
+                                    ? "border-altSecondary bg-darkQuin text-accentText"
+                                    : "border-secondary bg-myWhite text-accentText"
                                 }}`}
-                                onChange={(e) => {
-                                  if (e.target.checked) {
-                                    setSelectedList([
-                                      ...selectedList,
-                                      item?.id,
-                                    ]);
-                                  } else {
-                                    setSelectedList(
-                                      selectedList.filter(
-                                        (selectedItem) =>
-                                          selectedItem !== item?.id
-                                      )
-                                    );
-                                  }
+                                checked={selectedList.includes(item.id)}
+                                onChange={event => {
+                                  const checked=event.target.checked;
+                                  setSelectedList(previous=>toggleListSelection(previous,item.id,checked));
                                 }}
                               />
                             </div>

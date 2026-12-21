@@ -4,6 +4,7 @@ module.exports = {
     extend: {
       colors: {
         primary: "#F58426",
+        accentText: "var(--cto-accent-text)",
         secondary: "#006BB6",
         smokyBlack: "#1E120B",
         accentBg: "#FBFBFB",

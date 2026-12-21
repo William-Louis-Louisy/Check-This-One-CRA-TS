@@ -1,10 +1,10 @@
-import { AppContext } from "../../contexts/AppContext";
-import { useState, useContext, useEffect } from "react";
+import type { ChangeEventHandler } from "react";
+import { buddySelect } from "./actionStyles";
 
 interface IYearSelectProps {
   darkMode: boolean;
   value: number;
-  onChange: any;
+  onChange: ChangeEventHandler<HTMLSelectElement>;
   min: number;
   max: number;
 }
@@ -23,9 +23,7 @@ function YearSelect({ darkMode, value, onChange, min, max }: IYearSelectProps) {
     <select
       value={value}
       onChange={onChange}
-      className={`block w-full rounded-md border-myGray text-sm shadow-sm focus:border-primary focus:ring-0 ${
-        darkMode ? "bg-darkQuin text-gray-300" : "bg-myWhite text-smokyBlack"
-      }`}
+      className={buddySelect(darkMode)}
     >
       {years}
     </select>

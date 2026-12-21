@@ -1,3 +1,4 @@
+import type { AppLanguage } from "../../lang/traduction";
 import React from "react";
 import trad from "../../lang/traduction";
 import { typeToIcon } from "../../utils/TypeToIcon";
@@ -9,7 +10,7 @@ function ListsTable({
   lists,
   getTotalLists,
 }: {
-  lang: string;
+  lang: AppLanguage;
   darkMode: boolean;
   lists: IList[];
   getTotalLists: () => void;

@@ -1,6 +1,7 @@
+import { requestErrorMessage } from "../utils/requestErrorMessage";
 import axios from "axios";
 import { useContext, useState } from "react";
-import { useParams } from "react-router-dom";
+import { useParams } from "react-router";
 import trad from "../lang/traduction";
 import { AppContext } from "../contexts/AppContext";
 import { ExclamationIcon, EyeIcon, EyeOffIcon } from "@heroicons/react/outline";
@@ -16,9 +17,10 @@ function ResetPassword() {
 
   const resetPassword = async () => {
     // Check password format
-    const passwordRegex = /^(?=.*[A-Z])(?=.*\d)[A-Za-z\d]{8,}$/;
+    const passwordRegex =
+      /^(?=.*[A-Z])(?=.*\d)(?=.*[!@#$%^&*()\-_=+[\]{}|;:'",.<>?`~])[A-Za-z\d!@#$%^&*()\-_=+[\]{}|;:'",.<>?`~]{8,}$/;
     if (!passwordRegex.test(password)) {
-      setMessage(trad[lang].signup.verifyPassword);
+      setMessage(trad[lang].login.passwordResetRequirements);
       return;
     }
 
@@ -29,8 +31,8 @@ function ResetPassword() {
     }
 
     try {
-      const response = await axios.post(
-        `${process.env.REACT_APP_API_URL}/reset-password/confirm`,
+      await axios.post(
+        `${import.meta.env.REACT_APP_API_URL}/reset-password/confirm`,
         {
           token: token,
           password: password,
@@ -39,8 +41,7 @@ function ResetPassword() {
 
       setMessage(trad[lang].toasts.success.passwordReset);
     } catch (error) {
-      setMessage(trad[lang].toasts.error.passwordResetError);
-      console.error(error);
+      setMessage(requestErrorMessage(error, lang, trad[lang].toasts.error.passwordResetError));
     }
   };
 

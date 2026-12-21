@@ -1,3 +1,4 @@
+import type { AppLanguage } from "../../lang/traduction";
 import { IUser } from "../../contexts/UserContext";
 import trad from "../../lang/traduction";
 import { IUserStats } from "../../pages/UserProfile";
@@ -14,7 +15,7 @@ function UserCard({
   user: IUser;
   avatar: string;
   darkMode: boolean;
-  lang: string;
+  lang: AppLanguage;
   badges: IBadge[];
   userStats: IUserStats;
 }) {

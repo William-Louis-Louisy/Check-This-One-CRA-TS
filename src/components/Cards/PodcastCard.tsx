@@ -1,3 +1,4 @@
+import type { AppLanguage } from "../../lang/traduction";
 import React from "react";
 import trad from "../../lang/traduction";
 import { IUser } from "../../contexts/UserContext";
@@ -17,7 +18,7 @@ function PodcastCard({
   item: any;
   darkMode: boolean;
   handleAddToList: Function;
-  lang: string;
+  lang: AppLanguage;
   id: string;
   href: string;
   img: string;

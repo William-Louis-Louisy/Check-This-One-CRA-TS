@@ -1,7 +1,7 @@
 import { EyeIcon, EyeOffIcon, TrashIcon } from "@heroicons/react/outline";
 import axios from "axios";
-import { useEffect, useState, useContext } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { useCallback, useEffect, useState, useContext } from "react";
+import { useNavigate, useParams } from "react-router";
 import SmallContentCard from "../components/Cards/SmallContentCard";
 import DeleteConfirmation from "../components/Modals/DeleteConfirmation";
 import { AppContext } from "../contexts/AppContext";
@@ -67,21 +67,21 @@ function ListEdition() {
   };
 
   // GET LIST BY ID
-  const getListById = async () => {
+  const getListById = useCallback(async () => {
     if (listId) {
       try {
         const data = await axios.get(
-          `${process.env.REACT_APP_API_URL}/list/getById/${listId}/user/${user?.id}`
+          `${import.meta.env.REACT_APP_API_URL}/list/getById/${listId}/user/${user?.id}`
         );
         setList(data.data.list);
       } catch (error) {
         console.error(error);
       }
     }
-  };
+  }, [listId, user?.id]);
   useEffect(() => {
     getListById();
-  }, [listId]);
+  }, [getListById]);
 
   // PRIVACY SWITCH STATE
   const [privacy, setPrivacy] = useState<boolean>();
@@ -99,7 +99,7 @@ function ListEdition() {
   const deleteElement = async (id) => {
     try {
       await axios.delete(
-        `${process.env.REACT_APP_API_URL}/${listId}/content/${id}`
+        `${import.meta.env.REACT_APP_API_URL}/${listId}/content/${id}`
       );
       getListById();
       toast.success(`${trad[lang].toasts.success.removeToList}`, {
@@ -128,21 +128,27 @@ function ListEdition() {
     setElementToDelete(id);
     setOpen(true);
   };
+  // Initialize the form from the fetched list only. A privacy toggle must
+  // not overwrite title/description edits still awaiting submission.
   useEffect(() => {
+    if (!list) return;
     setNewListForm({
-      title: list?.title,
-      description: list?.description,
-      privacy: handlePrivacySwitchState(privacy),
+      title: list.title,
+      description: list.description,
+      privacy: list.privacy,
     });
-  }, [list, privacy]);
+  }, [list]);
 
   // UPDATE LIST
   const updateList = async () => {
     if (newListForm) {
       try {
         await axios.put(
-          `${process.env.REACT_APP_API_URL}/list/update/${listId}`,
-          newListForm
+          `${import.meta.env.REACT_APP_API_URL}/list/update/${listId}`,
+          {
+            ...newListForm,
+            privacy: handlePrivacySwitchState(privacy),
+          }
         );
         getListById();
         toast.success(`${trad[lang].toasts.success.listUpdated}`, {
@@ -156,7 +162,7 @@ function ListEdition() {
         navigate(-1);
       } catch (error) {
         console.error(error);
-        toast.error(`${trad[lang].toasts.success.listUpdatedError}`, {
+        toast.error(`${trad[lang].toasts.error.listUpdatedError}`, {
           position: "top-right",
           autoClose: 2500,
           hideProgressBar: false,

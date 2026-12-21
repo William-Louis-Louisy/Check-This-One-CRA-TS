@@ -1,13 +1,13 @@
-import axios from "axios";
+import { useCatalogueSearch } from "../hooks/useCatalogueSearch";
+import { useOwnLists } from "../hooks/useOwnLists";
 import trad from "../lang/traduction";
 import { SearchIcon } from "@heroicons/react/solid";
 import { AppContext } from "../contexts/AppContext";
-import { useContext, useState, useEffect } from "react";
+import { useContext, useState } from "react";
 import TvShowCard from "../components/Cards/TvShowCard";
 import AddToList from "../components/Modals/AddToList";
 import { UserContext } from "../contexts/UserContext";
 import CreateListForm from "../components/Modals/CreateListForm";
-import { useSearchParams } from "react-router-dom";
 import { XIcon } from "@heroicons/react/outline";
 import PageLoader from "../components/Common/PageLoader";
 import { scrollToTop } from "../utils/UsefullFunctions";
@@ -15,62 +15,13 @@ import { scrollToTop } from "../utils/UsefullFunctions";
 function TvShowsSearch() {
   const { lang, darkMode } = useContext(AppContext);
   const { user } = useContext(UserContext);
-  const [loading, setLoading] = useState(true);
-  const [showsData, setShowsData] = useState([]);
-  const [search, setSearch] = useSearchParams({ query: "a" });
   const [open, setOpen] = useState(false);
   const [openNewList, setOpenNewList] = useState(false);
-  const [contentToList, setContentToList] = useState();
+  const [contentToList, setContentToList] = useState<{id:number;poster_path:string|null}>();
   const [contentTitle, setContentTitle] = useState("");
-  const [lists, setLists] = useState([]);
-  const [page, setPage] = useState(1);
+  const { lists: lists, refetch: getLists } = useOwnLists(user?.id);
 
-  // LANGUAGE HANDLER
-  const handleLang = (lang) => {
-    switch (lang) {
-      case "fr":
-        return "fr-FR";
-      case "en":
-        return "en-US";
-      default:
-        return "en-US";
-    }
-  };
-
-  // HANDLE SEARCH
-  const handleSearch = (event) => {
-    setSearch({ query: event.target.value });
-    setPage(1);
-  };
-
-  // HANDLE CLEAR SEARCH
-  const handleClearSearch = () => {
-    let input = document.getElementById("search") as HTMLInputElement;
-    input.value = "";
-    setSearch({ query: "a" });
-    setPage(1);
-  };
-
-  useEffect(() => {
-    const getShows = async () => {
-      try {
-        const data = await axios.get(
-          `${process.env.REACT_APP_TMDB_SHOWS_SEARCH_URL}?api_key=${
-            process.env.REACT_APP_TMDB_API_KEY
-          }&query=${search.get("query")}&language=${handleLang(
-            lang
-          )}&page=${page}`
-        );
-        setShowsData(data.data.results);
-      } catch (error) {
-        console.error(error);
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    getShows();
-  }, [search, lang, page]);
+  const { query, setQuery, page, setPage, pending, initialLoading: loading, providerError, items: showsData, totalPages } = useCatalogueSearch("tv", lang);
 
   const handleAddToList = (content) => {
     setOpen(true);
@@ -78,20 +29,7 @@ function TvShowsSearch() {
     setContentTitle(content.name);
   };
 
-  // GET LISTS BY USER ID
-  const getLists = async () => {
-    try {
-      const data = await axios.get(
-        `${process.env.REACT_APP_API_URL}/lists/getByUserId/${user?.id}?paginate=false`
-      );
-      setLists(data.data.results);
-    } catch (error) {
-      console.error(error);
-    }
-  };
-  useEffect(() => {
-    if (user?.id) getLists();
-  }, [user?.id]);
+
 
   if (loading) {
     return <PageLoader lang={lang} darkMode={darkMode} />;
@@ -105,7 +43,7 @@ function TvShowsSearch() {
     >
       <div className="mt-8 w-full border-b border-primary px-4 pb-5 sm:flex sm:items-center sm:justify-between lg:w-[70%] lg:px-0">
         {/* TITLE */}
-        <h3 className="text-lg font-medium leading-6 text-primary">
+        <h3 className="text-lg font-medium leading-6 text-accentText">
           {trad[lang].pageTitles.tvShowsSearch}
         </h3>
         <div className="mt-3 sm:mt-0 sm:ml-4">
@@ -116,15 +54,14 @@ function TvShowsSearch() {
                 {trad[lang].placeholders.searchTvShows}
               </label>
               <div className="relative">
-                <button
-                  id="search-button"
-                  className="absolute inset-y-0 left-0 flex cursor-pointer items-center pl-3"
+                <span aria-hidden="true"
+                  className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3"
                 >
                   <SearchIcon
                     className="h-5 w-5 text-myGray"
                     aria-hidden="true"
                   />
-                </button>
+                </span>
                 <input
                   id="search"
                   name="search"
@@ -135,11 +72,13 @@ function TvShowsSearch() {
                   } py-2 pl-10 pr-3 leading-5 placeholder-myGray focus:outline-none focus:ring-0 sm:text-sm`}
                   placeholder={trad[lang].placeholders.searchTvShows}
                   type="text"
-                  onChange={handleSearch}
+                  value={query}
+                  onChange={(event) => setQuery(event.target.value)}
                 />
                 <button
                   className="absolute inset-y-0 right-0 flex cursor-pointer items-center pr-3"
-                  onClick={() => handleClearSearch()}
+                  type="button" aria-label={lang === "fr" ? "Effacer la recherche" : "Clear search"}
+                  onClick={() => setQuery("")}
                 >
                   <XIcon className="h-5 w-5 text-myGray" aria-hidden="true" />
                 </button>
@@ -150,6 +89,10 @@ function TvShowsSearch() {
       </div>
 
       {/* RESULTS */}
+      {pending && <p role="status" className={darkMode ? "text-gray-300" : "text-gray-700"}>{trad[lang].global.loading}</p>}
+      {providerError && (
+        <p role="status">{lang === "fr" ? "La recherche est momentanément indisponible." : "Search is temporarily unavailable."}</p>
+      )}
       <div className="flex w-full flex-col items-center gap-8 sm:my-12 md:flex-row md:flex-wrap md:justify-center md:gap-10 lg:w-3/5 lg:min-w-[900px]">
         {showsData?.map((show) => (
           <TvShowCard
@@ -164,21 +107,21 @@ function TvShowsSearch() {
       </div>
 
       {/* PAGINATION */}
-      {showsData.length === 20 && (
+      {(page > 1 || totalPages > 1) && (
         <div className="flex w-full flex-row items-center justify-between lg:w-3/5">
           {/* Previous button */}
           <button
-            disabled={page === 1}
+            disabled={pending || page === 1}
             className={`${
-              (darkMode && page === 1) || page === 1
+              pending || page === 1
                 ? "cursor-not-allowed text-gray-300"
                 : darkMode
-                ? "text-altSecondary hover:text-primary"
-                : "text-secondary hover:text-primary"
+                ? "text-altSecondary hover:text-accentText"
+                : "text-secondary hover:text-accentText"
             } ${
               darkMode ? "bg-darkTert" : "bg-myWhite"
             } rounded-l-md px-4 py-2 focus:outline-none focus:ring-0 focus:ring-transparent focus:ring-offset-0`}
-            onClick={() => setPage(page - 1)}
+            onClick={() => {setPage(page - 1); scrollToTop();}}
           >
             {trad[lang].global.previous}
           </button>
@@ -195,13 +138,13 @@ function TvShowsSearch() {
 
           {/* Next button */}
           <button
-            disabled={showsData.length < 20}
+            disabled={pending || page >= totalPages}
             className={`${
-              (darkMode && showsData.length < 20) || showsData.length < 20
+              pending || page >= totalPages
                 ? "cursor-not-allowed text-gray-300"
                 : darkMode
-                ? "text-altSecondary hover:text-primary"
-                : "text-secondary hover:text-primary"
+                ? "text-altSecondary hover:text-accentText"
+                : "text-secondary hover:text-accentText"
             } ${
               darkMode ? "bg-darkTert" : "bg-myWhite"
             } rounded-r-md px-4 py-2 focus:outline-none focus:ring-0 focus:ring-transparent focus:ring-offset-0`}
@@ -217,7 +160,7 @@ function TvShowsSearch() {
 
       {/* ADD TO LIST MODAL */}
       {user?.id && (
-        <AddToList
+        <AddToList mediaType="show"
           open={open}
           setOpen={setOpen}
           contentToList={contentToList}

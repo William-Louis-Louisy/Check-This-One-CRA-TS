@@ -26,7 +26,7 @@ function AdminDashboard() {
   const getTotalUsers = async () => {
     try {
       const data = await axios.get(
-        `${process.env.REACT_APP_API_URL}/users/getAll`
+        `${import.meta.env.REACT_APP_API_URL}/users/getAll`
       );
       setUsers(data.data.users);
       setUsersCount(data.data.users.length);
@@ -39,7 +39,7 @@ function AdminDashboard() {
   const getTotalLists = async () => {
     try {
       const data = await axios.get(
-        `${process.env.REACT_APP_API_URL}/lists/getAll`
+        `${import.meta.env.REACT_APP_API_URL}/lists/getAll`
       );
       setLists(data.data.lists);
       setListsCount(data.data.lists.length);
@@ -52,7 +52,7 @@ function AdminDashboard() {
   const getTotalLikes = async () => {
     try {
       const data = await axios.get(
-        `${process.env.REACT_APP_API_URL}/lists/getTotalLikes`
+        `${import.meta.env.REACT_APP_API_URL}/lists/getTotalLikes`
       );
       setLikes(data.data.total_likes);
     } catch (error) {
@@ -63,7 +63,7 @@ function AdminDashboard() {
   // GET BADGES
   const getTotalBadges = async () => {
     try {
-      const data = await axios.get(`${process.env.REACT_APP_API_URL}/badges`);
+      const data = await axios.get(`${import.meta.env.REACT_APP_API_URL}/badges`);
       setBadges(data.data.badges);
       setBadgesCount(data.data.badges.length);
     } catch (error) {
@@ -81,8 +81,8 @@ function AdminDashboard() {
   // CHECK BADGES FOR ALL USERS
   const badgesVerification = async () => {
     try {
-      const data = await axios.get(
-        `${process.env.REACT_APP_API_URL}/check-badges`
+      const data = await axios.post(
+        `${import.meta.env.REACT_APP_API_URL}/check-badges`
       );
       if (data.status === 200) {
         toast.success(`${trad[lang].toasts.success.badgesVerification}`, {
@@ -96,7 +96,7 @@ function AdminDashboard() {
       }
 
       if (data.status === 400) {
-        toast.error(`${trad[lang].toasts.errors.badgesVerificationError}`, {
+        toast.error(`${trad[lang].toasts.error.badgesVerificationError}`, {
           position: "top-right",
           autoClose: 2500,
           hideProgressBar: false,

@@ -1,40 +1,56 @@
-import Home from "../pages/Home";
-import Login from "../pages/Login";
-import SignUp from "../pages/SignUp";
-import Error404 from "../pages/Error404";
-import UserLists from "../pages/UserLists";
-import UserProfile from "../pages/UserProfile";
-import ListEdition from "../pages/ListEdition";
-import BrowseLists from "../pages/BrowseLists";
-import MoviesSearch from "../pages/MoviesSearch";
-import MovieDetails from "../pages/MovieDetails";
-import YoutubeSearch from "../pages/YoutubeSearch";
-import TvShowsSearch from "../pages/TvShowsSearch";
-import TvShowDetails from "../pages/TvShowDetails";
 import NavBar from "../components/Navigation/NavBar";
-import { BrowserRouter, Route, Routes } from "react-router-dom";
-import PodcastsSearch from "../pages/PodcastsSearch";
-import UserLikedLists from "../pages/UserLikedLists";
-import ListDetails from "../pages/ListDetails";
-import { useContext } from "react";
+import { BrowserRouter, Route, Routes } from "react-router";
+import { lazy, useContext } from "react";
+import RouteLoadBoundary from "./RouteLoadBoundary";
+import RouteMetadata from "../seo/RouteMetadata";
+import { AppContext } from "../contexts/AppContext";
 import { UserContext } from "../contexts/UserContext";
-import AdminDashboard from "../pages/AdminDashboard";
-import Notifications from "../pages/Notifications";
-import ForgottenPassword from "../pages/ForgottenPassword";
-import ResetPassword from "../pages/ResetPassword";
-import AboutUs from "../pages/AboutUs";
 import Footer from "../components/Navigation/Footer";
-import ContactUs from "../pages/ContactUs";
-import BingeBuddy from "../pages/BingeBuddy";
 import ScrollToTop from "../components/Common/ScrollToTop";
 
+const Home = lazy(() => import("../pages/Home"));
+const Login = lazy(() => import("../pages/Login"));
+const SignUp = lazy(() => import("../pages/SignUp"));
+const Error404 = lazy(() => import("../pages/Error404"));
+const UserLists = lazy(() => import("../pages/UserLists"));
+const UserProfile = lazy(() => import("../pages/UserProfile"));
+const ListEdition = lazy(() => import("../pages/ListEdition"));
+const BrowseLists = lazy(() => import("../pages/BrowseLists"));
+const MoviesSearch = lazy(() => import("../pages/MoviesSearch"));
+const MovieDetails = lazy(() => import("../pages/MovieDetails"));
+const YoutubeSearch = lazy(() => import("../pages/YoutubeSearch"));
+const TvShowsSearch = lazy(() => import("../pages/TvShowsSearch"));
+const TvShowDetails = lazy(() => import("../pages/TvShowDetails"));
+const PodcastsSearch = lazy(() => import("../pages/PodcastsSearch"));
+const UserLikedLists = lazy(() => import("../pages/UserLikedLists"));
+const ListDetails = lazy(() => import("../pages/ListDetails"));
+const AdminDashboard = lazy(() => import("../pages/AdminDashboard"));
+const Notifications = lazy(() => import("../pages/Notifications"));
+const ForgottenPassword = lazy(() => import("../pages/ForgottenPassword"));
+const ResetPassword = lazy(() => import("../pages/ResetPassword"));
+const AboutUs = lazy(() => import("../pages/AboutUs"));
+const ContactUs = lazy(() => import("../pages/ContactUs"));
+const BingeBuddy = lazy(() => import("../pages/BingeBuddy"));
+
 export default function PublicRoutes() {
-  const { user } = useContext(UserContext);
+  const {lang} = useContext(AppContext);
+  const { user, authReady } = useContext(UserContext);
+
+  // Avoid briefly presenting a private route as 404 before the cookie
+  // session has been restored after a page reload.
+  if (!authReady) return null;
 
   return (
     <BrowserRouter>
       <ScrollToTop />
+      <RouteMetadata />
+      <a href="#cto-main" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[60] focus:rounded-md focus:bg-secondary focus:px-4 focus:py-2 focus:text-myWhite"
+        onClick={event => {event.preventDefault();document.getElementById("cto-main")?.focus();}}>
+        {lang === "fr" ? "Aller au contenu principal" : "Skip to main content"}
+      </a>
       <NavBar />
+      <main id="cto-main" tabIndex={-1}>
+      <RouteLoadBoundary>
       <Routes>
         {/* --- PUBLIC ROUTES --- */}
         <>
@@ -84,12 +100,14 @@ export default function PublicRoutes() {
         )}
 
         {/* --- ADMIN ROUTES --- */}
-        {user && user?.user_name === "admin" && (
+        {user && user?.role === "admin" && (
           <>
             <Route path="adminDashboard" element={<AdminDashboard />} />
           </>
         )}
       </Routes>
+      </RouteLoadBoundary>
+      </main>
       <Footer />
     </BrowserRouter>
   );

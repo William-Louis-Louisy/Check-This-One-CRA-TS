@@ -1,62 +1,52 @@
+import type { AppLanguage } from "../../lang/traduction";
 import trad from "../../lang/traduction";
 import { AppContext } from "../../contexts/AppContext";
-import { useState, useEffect, useContext } from "react";
+import { useContext } from "react";
 import YearSelect from "../BingeBuddy/YearSelect";
+import { buddySelect } from "../BingeBuddy/actionStyles";
 
-function PeriodInputs({ lang, darkMode }: { lang: string; darkMode: boolean }) {
-  const currentYear = new Date().getFullYear();
+type PeriodMode = "all" | "current" | "custom";
+
+function PeriodInputs({ lang, darkMode }: { lang: AppLanguage; darkMode: boolean }) {
+  const year = new Date().getFullYear();
   const { buddyForm, setBuddyForm } = useContext(AppContext);
+  const { start, end } = buddyForm.period;
+  const minYear = start ? Number(start.slice(0, 4)) : 1950;
+  const maxYear = end ? Number(end.slice(0, 4)) : year;
+  const mode = buddyForm.periodMode ?? (start || end ? "custom" : "all");
+  const copy = trad[lang].bingeBuddy;
 
-  const [minValue, setMinValue] = useState(1950);
-  const [maxValue, setMaxValue] = useState(currentYear);
-
-  const validateYear = (year: number) => {
-    return Math.max(1950, Math.min(currentYear, year));
+  const setPeriod = (periodMode: PeriodMode, min: number, max: number) => {
+    const period = periodMode === "all" ? { start: "", end: "" } : {
+      start: `${min}-01-01`, end: `${max}-12-31`,
+    };
+    setBuddyForm(previous => ({ ...previous, period, periodMode }));
   };
-
-  const handleMinChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const value = validateYear(parseInt(e.target.value));
-    if (value < maxValue) {
-      setMinValue(value);
-    }
-  };
-
-  const handleMaxChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const value = validateYear(parseInt(e.target.value));
-    if (value > minValue) {
-      setMaxValue(value);
-    }
-  };
-
-  useEffect(() => {
-    setBuddyForm({
-      ...buddyForm,
-      period: { start: `${minValue}-01-01`, end: `${maxValue}-12-31` },
-    });
-  }, [minValue, maxValue, buddyForm]);
 
   return (
-    <div
-      className={`flex items-center gap-2 rounded-md p-4 ${
-        darkMode ? "text-gray-300" : "text-smokyBlack"
-      }`}
-    >
-      <span>{trad[lang].bingeBuddy.between}</span>
-      <YearSelect
-        darkMode={darkMode}
-        value={minValue}
-        onChange={handleMinChange}
-        min={1950}
-        max={maxValue}
-      />
-      <span>{trad[lang].bingeBuddy.and}</span>
-      <YearSelect
-        darkMode={darkMode}
-        value={maxValue}
-        onChange={handleMaxChange}
-        min={minValue}
-        max={currentYear}
-      />
+    <div className={`w-full max-w-sm space-y-3 ${darkMode ? "text-gray-300" : "text-smokyBlack"}`}>
+      <label className="block text-sm font-medium">
+        {copy.periodLabel}
+        <select value={mode} className={buddySelect(darkMode)}
+          onChange={event => {
+            const value = event.target.value as PeriodMode;
+            setPeriod(value, value === "current" ? year : minYear, value === "current" ? year : maxYear);
+          }}>
+          <option value="all">{copy.allYears}</option>
+          <option value="current">{copy.currentYear} ({year})</option>
+          <option value="custom">{copy.customPeriod}</option>
+        </select>
+      </label>
+      {mode === "custom" && <div className="grid grid-cols-2 gap-3 text-sm">
+        <label>{copy.fromYear}
+          <YearSelect darkMode={darkMode} value={minYear} min={1950} max={maxYear}
+            onChange={(event) => setPeriod("custom", Number(event.target.value), maxYear)} />
+        </label>
+        <label>{copy.toYear}
+          <YearSelect darkMode={darkMode} value={maxYear} min={minYear} max={year}
+            onChange={(event) => setPeriod("custom", minYear, Number(event.target.value))} />
+        </label>
+      </div>}
     </div>
   );
 }
