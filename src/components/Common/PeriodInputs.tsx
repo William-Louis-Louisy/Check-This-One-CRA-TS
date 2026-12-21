@@ -1,3 +1,4 @@
+import type { AppLanguage } from "../../lang/traduction";
 import trad from "../../lang/traduction";
 import { AppContext } from "../../contexts/AppContext";
 import { useContext } from "react";
@@ -6,7 +7,7 @@ import { buddySelect } from "../BingeBuddy/actionStyles";
 
 type PeriodMode = "all" | "current" | "custom";
 
-function PeriodInputs({ lang, darkMode }: { lang: string; darkMode: boolean }) {
+function PeriodInputs({ lang, darkMode }: { lang: AppLanguage; darkMode: boolean }) {
   const year = new Date().getFullYear();
   const { buddyForm, setBuddyForm } = useContext(AppContext);
   const { start, end } = buddyForm.period;

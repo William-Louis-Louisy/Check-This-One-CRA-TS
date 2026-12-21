@@ -1,3 +1,4 @@
+import type { AppLanguage } from "../../lang/traduction";
 import trad from "../../lang/traduction";
 import { RiMedalLine } from "react-icons/ri";
 import { Dispatch, Fragment, SetStateAction, useRef, useState } from "react";
@@ -19,7 +20,7 @@ function BadgeCreation({
   open,
   setOpen,
 }: {
-  lang: string;
+  lang: AppLanguage;
   darkMode: boolean;
   open: boolean;
   setOpen: Dispatch<SetStateAction<boolean>>;

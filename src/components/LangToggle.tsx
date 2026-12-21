@@ -1,4 +1,4 @@
-import { useContext, useState } from "react";
+import { useContext } from "react";
 import { Switch } from "@headlessui/react";
 import { AppContext } from "../contexts/AppContext";
 
@@ -7,7 +7,6 @@ function classNames(...classes: string[]) {
 }
 
 function LangToggle() {
-  const [enabled, setEnabled] = useState(false);
   const { lang, storeLang, darkMode } = useContext(AppContext);
 
   return (
@@ -18,9 +17,9 @@ function LangToggle() {
         </span>
       </Switch.Label> */}
       <Switch
-        checked={enabled}
+        checked={lang === "en"}
+        aria-label={lang === "fr" ? "Interface en anglais" : "English interface"}
         onChange={(value) => {
-          setEnabled(value);
           storeLang(value ? "en" : "fr");
         }}
         className={classNames(

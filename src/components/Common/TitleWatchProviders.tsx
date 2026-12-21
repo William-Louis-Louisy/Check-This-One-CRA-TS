@@ -1,3 +1,4 @@
+import type { AppLanguage } from "../../lang/traduction";
 import axios from "axios";
 import { useEffect, useState } from "react";
 import trad from "../../lang/traduction";
@@ -7,7 +8,7 @@ import { watchRegionsFr } from "../../utils/WatchProviderRegions";
 type Props = {
   id: string | undefined;
   type: "movie" | "tv";
-  lang: string;
+  lang: AppLanguage;
   darkMode: boolean;
   initialCountry?: string;
 };
@@ -99,7 +100,7 @@ export default function TitleWatchProviders({ id, type, lang, darkMode, initialC
         ) : groups.length ? (
           groups.map(({ kind, providers }) => (
             <section key={kind} aria-label={copy.offerKinds[kind]} className="flex w-full flex-col items-center gap-1">
-              <h6 className="text-sm font-semibold">{copy.offerKinds[kind]}</h6>
+              <h3 className="text-sm font-semibold">{copy.offerKinds[kind]}</h3>
               <ul className="flex w-full flex-wrap items-center justify-center gap-2">
                 {providers.map(provider => (
                   <li key={provider.provider_id} className="min-w-0 break-words text-sm">

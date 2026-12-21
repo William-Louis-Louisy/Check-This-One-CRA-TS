@@ -1,3 +1,4 @@
+import type { AppLanguage } from "../../lang/traduction";
 import React from "react";
 import trad from "../../lang/traduction";
 
@@ -7,7 +8,7 @@ function UsersTable({
   users,
   getTotalUsers,
 }: {
-  lang: string;
+  lang: AppLanguage;
   darkMode: boolean;
   users: any;
   getTotalUsers: () => void;

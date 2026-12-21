@@ -1,3 +1,4 @@
+import type { AppLanguage } from "../../lang/traduction";
 import React, { Dispatch, SetStateAction } from "react";
 import { IBuddyForm } from "../../contexts/AppContext";
 import RuntimeSelector from "./RuntimeSelector";
@@ -11,7 +12,7 @@ import trad from "../../lang/traduction";
 import { buddySelect } from "./actionStyles";
 
 interface IStepsDisplayProps {
-  lang: string;
+  lang: AppLanguage;
   darkMode: boolean;
   buddyForm: IBuddyForm;
   setBuddyForm: Dispatch<SetStateAction<IBuddyForm>>;

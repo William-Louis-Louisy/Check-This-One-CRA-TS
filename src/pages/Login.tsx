@@ -18,8 +18,12 @@ function Login() {
     rememberMe: false,
   });
 
+  const [submitting,setSubmitting] = useState(false);
+
   // LOGIN
   const login = async () => {
+    if (submitting) return;
+    setSubmitting(true);
     try {
       const { data } = await axios.post(
         `${import.meta.env.REACT_APP_API_URL}/login`,
@@ -50,7 +54,7 @@ function Login() {
         pauseOnHover: false,
         theme: darkMode ? "dark" : "light",
       });
-    }
+    } finally {setSubmitting(false);}
   };
 
   return (
@@ -60,18 +64,18 @@ function Login() {
       <div className="flex flex-1 flex-col justify-center py-12 px-4 sm:px-6 lg:flex-none lg:px-20 xl:px-24">
         <div className="mx-auto w-full max-w-sm lg:w-96">
           <div>
-            <h2
+            <h1
               className={`mt-6 text-3xl font-extrabold ${
                 darkMode ? "text-gray-300" : "text-gray-900"
               }`}
             >
               {trad[lang].login.title}
-            </h2>
+            </h1>
           </div>
 
           <div className="mt-8">
             <div className="mt-6">
-              <div className="space-y-6">
+              <form className="space-y-6" aria-busy={submitting} onSubmit={event => {event.preventDefault();void login();}}> 
                 <div>
                   <label
                     htmlFor="email"
@@ -174,13 +178,12 @@ function Login() {
 
                 <div>
                   <button
-                    type="button"
+                    type="submit" disabled={submitting}
                     className={`flex w-full justify-center rounded-md border border-transparent py-2 px-4 text-sm font-medium ${
                       darkMode
                         ? "bg-altSecondary text-darkBg hover:bg-altSecondary focus:ring-altSecondary"
                         : "bg-secondary text-myWhite hover:bg-secondary focus:ring-0"
                     } shadow-sm focus:outline-none  focus:ring-offset-0`}
-                    onClick={() => login()}
                   >
                     {trad[lang].login.submit}
                   </button>
@@ -194,7 +197,7 @@ function Login() {
                     </p>
                   </Link>
                 </div>
-              </div>
+              </form>
             </div>
           </div>
         </div>

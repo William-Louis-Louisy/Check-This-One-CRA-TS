@@ -25,7 +25,7 @@ function SearchInput({
         </label>
         <div className="relative">
           <button
-            id="search-button"
+            id="search-button" type="button" aria-label={placeholder}
             className="absolute inset-y-0 left-0 flex cursor-pointer items-center pl-3"
             onClick={() => {
               searchFunction();

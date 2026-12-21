@@ -5,6 +5,7 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { AppContext } from "../contexts/AppContext";
 import { UserContext } from "../contexts/UserContext";
 import ListEdition from "./ListEdition";
+import { toast } from "react-toastify";
 
 vi.mock("axios");
 vi.mock("react-router", async (importOriginal) => ({
@@ -68,4 +69,18 @@ describe.each([
       );
     });
   });
+});
+
+test("English list privacy and update-failure feedback use existing translation keys", async () => {
+  (axios.get as Mock).mockResolvedValue({data:{list:{id:10,title:"Fixture title",description:"Fixture description",privacy:"private",content:[]}}});
+  (axios.put as Mock).mockReset().mockRejectedValue(new Error("fixture"));
+  render(<AppContext.Provider value={{lang:"en",darkMode:false} as any}>
+    <UserContext.Provider value={{user:{id:10}} as any}><ListEdition/></UserContext.Provider>
+  </AppContext.Provider>);
+  const input = await screen.findByDisplayValue("Fixture title");
+  expect(screen.getByText("Private")).toBeTruthy();
+  fireEvent.change(input, {target:{value:"Edited fixture"}});
+  fireEvent.click(screen.getByRole("button",{name:"Save"}));
+  await waitFor(()=>expect(axios.put).toHaveBeenCalled());
+  await waitFor(()=>expect(toast.error).toHaveBeenCalledWith("An error occurred while updating this list !",expect.anything()));
 });

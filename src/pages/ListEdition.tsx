@@ -162,7 +162,7 @@ function ListEdition() {
         navigate(-1);
       } catch (error) {
         console.error(error);
-        toast.error(`${trad[lang].toasts.success.listUpdatedError}`, {
+        toast.error(`${trad[lang].toasts.error.listUpdatedError}`, {
           position: "top-right",
           autoClose: 2500,
           hideProgressBar: false,

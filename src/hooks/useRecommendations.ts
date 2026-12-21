@@ -1,10 +1,11 @@
 import axios from "axios";
 import { useContext, useEffect, useRef, useState } from "react";
-import { handleLang } from "../utils/RequestLanguageHandler";
+import { catalogueLocale } from "../domain/bingeBuddy/models";
 import { AppContext } from "../contexts/AppContext";
-import { DiscoveryPage, MAX_DISCOVERY_PAGES, mergeLanguagePages, readDiscoveryPage } from "../utils/buddyLanguagePages";
-
-import { TV_ROMANCE_KEYWORDS } from "../utils/romanceThemes";
+import { MAX_DISCOVERY_PAGES } from "../domain/bingeBuddy/discovery";
+import {
+  buildDiscoveryPlan, createDiscoverySession, discoveryPlanKey, DiscoverySession,
+} from "../domain/bingeBuddy/search";
 
 type RecommendationStatus = "idle" | "loading" | "ready" | "error";
 
@@ -13,8 +14,7 @@ function useRecommendations(apiKey: string | undefined, enabled: boolean) {
     useContext(AppContext);
   const [status, setStatus] = useState<RecommendationStatus>("idle");
   const [attempt, setAttempt] = useState(0);
-  const cache = useRef<{ key: string; apiKey: string; pages: Map<string, DiscoveryPage> }>();
-
+  const cache = useRef<{ key: string; apiKey: string; session: DiscoverySession }>();
 
   useEffect(() => {
     if (!enabled || buddyForm.confirmProviders) {
@@ -25,48 +25,20 @@ function useRecommendations(apiKey: string | undefined, enabled: boolean) {
     const load = async () => {
       setStatus("loading");
       try {
-        if (!apiKey?.trim() || !["movie", "tv"].includes(buddyForm.type)) {
-          throw new Error("Missing recommendation configuration");
-        }
-        const originalLanguages = Array.from(new Set(buddyForm.languages)).sort();
-        const dateField = buddyForm.type === "movie" ? "primary_release_date" : "first_air_date";
-        const params = {
-          language: handleLang(lang),
-          with_keywords: buddyForm.type === "tv" && buddyForm.romanceSelection ? TV_ROMANCE_KEYWORDS : undefined,
-          with_genres: buddyForm.genre.join("|") || undefined,
-          with_watch_providers: buddyForm.watchProvider.join("|") || undefined,
-          ...(buddyForm.period.start && { [dateField + ".gte"]: buddyForm.period.start }),
-          ...(buddyForm.period.end && { [dateField + ".lte"]: buddyForm.period.end }),
-          "with_runtime.gte": buddyForm.runtime.start ?? undefined,
-          "with_runtime.lte": buddyForm.runtime.end ?? undefined,
-          watch_region: buddyForm.userLocation,
-          sort_by: "popularity.desc",
-          include_null_first_air_dates: buddyForm.type === "tv" ? !buddyForm.period.start : undefined,
-        };
-        const key = JSON.stringify([buddyForm.type, params, originalLanguages, attempt]);
+        if (!apiKey?.trim()) throw new Error("Missing recommendation configuration");
+        const plan = buildDiscoveryPlan(buddyForm, catalogueLocale(lang));
+        const key = JSON.stringify([discoveryPlanKey(plan), attempt]);
         if (cache.current?.key !== key || cache.current.apiKey !== apiKey) {
-          cache.current = { apiKey, key, pages: new Map() };
+          cache.current = { apiKey, key, session: createDiscoverySession(plan) };
         }
-        const pages = cache.current.pages;
-        const fetchPage = async (originalLanguage: string, pageToLoad: number) => {
-          const key = originalLanguage + ":" + pageToLoad;
-          const cached = pages.get(key);
-          if (cached) return cached;
-          const { data } = await axios.get(
-            "https://api.themoviedb.org/3/discover/" + buddyForm.type,
-            {
-              signal: controller.signal,
-              timeout: 10000,
-              params: { ...params, api_key: apiKey, with_original_language: originalLanguage || undefined, page: pageToLoad },
-            }
-          );
-          const checked = readDiscoveryPage(data, originalLanguages.length > 1 ? originalLanguage : undefined);
-          if (!controller.signal.aborted && originalLanguages.length > 1) pages.set(key, checked);
-          return checked;
-        };
-        const data = originalLanguages.length > 1
-          ? await mergeLanguagePages(originalLanguages, page, fetchPage, controller.signal)
-          : await fetchPage(originalLanguages[0] ?? "", page);
+        const data = await cache.current.session.loadPage(page, async ({ path, params }) => {
+          const response = await axios.get<unknown>("https://api.themoviedb.org" + path, {
+            signal: controller.signal,
+            timeout: 10000,
+            params: { ...params, api_key: apiKey },
+          });
+          return response.data;
+        }, controller.signal);
         if (controller.signal.aborted) return;
         setResults(data.results);
         setTotalPages(Math.min(MAX_DISCOVERY_PAGES, data.total_pages));

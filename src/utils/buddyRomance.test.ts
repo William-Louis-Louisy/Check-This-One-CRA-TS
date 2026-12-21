@@ -78,7 +78,7 @@ const episode = (runtime: number | null, season_number = 1, episode_number = 1) 
 const needsRuntime = {
   ...hear, episode_run_time: [], seasons: [{season_number:0},{season_number:1},{season_number:2},{season_number:1}],
 };
-const shortNetflix = {...defaultBuddyForm, type:"tv", languages:["en"], watchProvider:[8], runtime:{start:27,end:35}};
+const shortNetflix = {...defaultBuddyForm, type:"tv" as const, languages:["en"], watchProvider:[8], runtime:{start:27,end:35}};
 
 test("uses durations from regular seasons only, filters eligibility first and reuses resolved durations", async () => {
   get.mockReset().mockImplementation(url => Promise.resolve({data: url.endsWith("/1") ?

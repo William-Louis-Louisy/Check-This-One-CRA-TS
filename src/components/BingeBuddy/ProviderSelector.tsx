@@ -1,3 +1,4 @@
+import type { AppLanguage } from "../../lang/traduction";
 import trad from "../../lang/traduction";
 import { Dispatch, SetStateAction } from "react";
 import { IBuddyForm } from "../../contexts/AppContext";
@@ -8,7 +9,7 @@ import AnswerItem from "./AnswerItem";
 import { buddySecondary, buddySelect } from "./actionStyles";
 
 interface IProviderSelectorProps {
-  lang: string;
+  lang: AppLanguage;
   darkMode: boolean;
   currentStep: number;
   buddyForm: IBuddyForm;
@@ -34,9 +35,9 @@ function ProviderSelector({
 
   return (
     <>
-      <h4 className="w-full font-medium text-primary md:text-center">
+      <h2 id="buddy-step-heading" tabIndex={-1} className="w-full font-medium text-accentText md:text-center">
         {trad[lang].bingeBuddy.steps.step2}
-      </h4>
+      </h2>
 
       <select
         id="location"
@@ -61,9 +62,9 @@ function ProviderSelector({
         ))}
       </select>
 
-      <h4 className="font-medium text-primary">
+      <h2 className="font-medium text-accentText">
         {trad[lang].bingeBuddy.steps.step2bis}
-      </h4>
+      </h2>
 
       {buddyForm.confirmProviders && <p role="status" className={`text-sm ${darkMode ? "text-gray-300" : "text-smokyBlack"}`}>{copy.confirmProviders}</p>}
       {(buddyForm.confirmProviders || buddyForm.watchProvider.length > 0) ? (
@@ -84,9 +85,7 @@ function ProviderSelector({
           return (
             <AnswerItem
               key={`provider-${provider.provider_id}`}
-              property={provider}
               propertyId={provider.provider_id}
-              form={buddyForm}
               setForm={setBuddyForm}
               formKey="watchProvider"
               darkMode={darkMode}

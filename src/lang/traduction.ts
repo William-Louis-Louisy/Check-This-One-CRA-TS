@@ -241,6 +241,7 @@ const trad = {
       select: "Sélectionner",
     },
     movieDetails: {
+      detailsUnavailable: "Impossible de charger cette fiche.",
       originalTitle: "Titre original",
       releaseDate: "Date de sortie",
       runtime: "Durée",
@@ -610,7 +611,7 @@ const trad = {
       editPrivacy: "Edit the privacy",
       privacy: "Privacy",
       public: "Public",
-      priavte: "Private",
+      private: "Private",
       createANewList: "Create a new list",
       listName: "Name of the list",
       listDescription: "Description of the list",
@@ -656,6 +657,7 @@ const trad = {
       select: "Select",
     },
     movieDetails: {
+      detailsUnavailable: "Unable to load this title.",
       originalTitle: "Original title",
       releaseDate: "Release date",
       runtime: "Runtime",
@@ -772,6 +774,7 @@ const trad = {
         badgesVerification: "Badges verified !",
         emailSent: "Email sent !",
         passwordReset: "Password reset !",
+        messageSent: "Message sent!",
       },
       error: {
         login: "An error occurred while logging in.",
@@ -790,6 +793,7 @@ const trad = {
         badgesVerificationError: "An error occurred while verifying badges !",
         emailSentError: "An error occurred while sending the email !",
         passwordResetError: "An error occurred while resetting the password !",
+        messageSentError: "An error occurred while sending your message.",
       },
     },
     user: {
@@ -825,4 +829,5 @@ const trad = {
   },
 };
 
+export type AppLanguage = keyof typeof trad;
 export default trad;

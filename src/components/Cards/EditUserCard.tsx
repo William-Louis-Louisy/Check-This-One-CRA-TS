@@ -1,3 +1,4 @@
+import type { AppLanguage } from "../../lang/traduction";
 import axios from "axios";
 import React, { useState } from "react";
 import { useNavigate } from "react-router";
@@ -13,7 +14,7 @@ function EditUserCard({
   refetch,
   darkMode,
 }: {
-  lang: string;
+  lang: AppLanguage;
   user: IUser;
   refetch: () => void;
   darkMode: boolean;
@@ -54,7 +55,7 @@ function EditUserCard({
         refetch();
       } catch (error) {
         console.error(error);
-        toast.error(`${trad[lang].toasts.success.userProfileUpdatedError}`, {
+        toast.error(`${trad[lang].toasts.error.userProfileUpdatedError}`, {
           position: "top-right",
           autoClose: 2500,
           hideProgressBar: false,

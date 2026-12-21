@@ -1,3 +1,4 @@
+import type { AppLanguage } from "../../lang/traduction";
 import { Dispatch, SetStateAction } from "react";
 import trad from "../../lang/traduction";
 import { scrollToTop } from "../../utils/UsefullFunctions";
@@ -7,7 +8,7 @@ interface IResultsPaginationProps {
   setPage: Dispatch<SetStateAction<number>>;
   totalPages: number;
   darkMode: boolean;
-  lang: string;
+  lang: AppLanguage;
 }
 
 function ResultsPagination({
@@ -45,8 +46,8 @@ function ResultsPagination({
           (darkMode && page === 1) || page === 1
             ? "cursor-not-allowed text-gray-300"
             : darkMode
-            ? "text-altSecondary hover:text-primary"
-            : "text-secondary hover:text-primary"
+            ? "text-altSecondary hover:text-accentText"
+            : "text-secondary hover:text-accentText"
         } ${
           darkMode ? "bg-darkTert" : "bg-myWhite"
         } rounded-l-md px-4 py-2 focus:outline-none focus:ring-0 focus:ring-transparent focus:ring-offset-0`}
@@ -73,8 +74,8 @@ function ResultsPagination({
           (darkMode && page >= totalPages) || page >= totalPages
             ? "cursor-not-allowed text-gray-300"
             : darkMode
-            ? "text-altSecondary hover:text-primary"
-            : "text-secondary hover:text-primary"
+            ? "text-altSecondary hover:text-accentText"
+            : "text-secondary hover:text-accentText"
         } ${
           darkMode ? "bg-darkTert" : "bg-myWhite"
         } rounded-r-md px-4 py-2 focus:outline-none focus:ring-0 focus:ring-transparent focus:ring-offset-0`}

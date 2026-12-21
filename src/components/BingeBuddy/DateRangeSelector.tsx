@@ -1,9 +1,10 @@
+import type { AppLanguage } from "../../lang/traduction";
 import React from "react";
 import trad from "../../lang/traduction";
 import PeriodInputs from "../Common/PeriodInputs";
 
 interface IDateRangeSelectorProps {
-  lang: string;
+  lang: AppLanguage;
   darkMode: boolean;
   currentStep: number;
 }
@@ -19,9 +20,9 @@ function DateRangeSelector({
     <>
       {/* STEP 5 */}
       {/* Step Question */}
-      <h4 className="text-lg font-medium text-primary">
+      <h2 id="buddy-step-heading" tabIndex={-1} className="text-lg font-medium text-accentText">
         {trad[lang].bingeBuddy.steps.step5}
-      </h4>
+      </h2>
 
       {/* Answer choices */}
       <PeriodInputs lang={lang} darkMode={darkMode} />

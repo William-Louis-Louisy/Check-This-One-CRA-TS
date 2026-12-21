@@ -1,4 +1,4 @@
-import { useContext, useState } from "react";
+import { useContext, useEffect, useRef, useState } from "react";
 import trad from "../lang/traduction";
 import { AppContext, IBuddyForm } from "../contexts/AppContext";
 import StepsDisplay from "../components/BingeBuddy/StepsDisplay";
@@ -24,6 +24,17 @@ function BingeBuddy() {
     setBuddyForm,
   } = useContext(AppContext);
 
+  const lastView = useRef({ currentStep, isFinished, page });
+  useEffect(() => {
+    const previous = lastView.current;
+    lastView.current = { currentStep, isFinished, page };
+    if (previous.currentStep === currentStep && previous.isFinished === isFinished && previous.page === page) return;
+    // Keep focus on the edit selector while selecting with the keyboard.
+    if (!isFinished && document.activeElement?.tagName === "SELECT") return;
+    document.getElementById(isFinished ? "buddy-results-heading" : "buddy-step-heading")?.focus({ preventScroll: true });
+    document.getElementById(isFinished ? "buddy-results-heading" : "buddy-step-heading")?.scrollIntoView?.({block:"nearest"});
+  }, [currentStep, isFinished, page]);
+
   const [beforeEdit, setBeforeEdit] = useState<IBuddyForm>();
   const startSearch = () => {
     const { start, end } = buddyForm.runtime;
@@ -46,9 +57,9 @@ function BingeBuddy() {
     >
       <div className="relative w-full border-b border-primary px-4 py-5 sm:flex sm:items-center sm:justify-between lg:w-[70%] lg:px-0">
         {/* TITLE */}
-        <h3 className="text-lg font-medium leading-6 text-primary">
+        <h1 className="text-lg font-medium leading-6 text-accentText">
           {trad[lang].pageTitles.bingeBuddy}
-        </h3>
+        </h1>
 
         {currentStep !== 1 && (
           <img

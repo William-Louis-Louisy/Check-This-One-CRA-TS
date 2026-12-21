@@ -10,7 +10,7 @@ beforeEach(() => {
   get.mockReset();
   vi.stubEnv("REACT_APP_TMDB_API_KEY", "fixture-only");
 });
-const props = { id: "1623160", type: "movie" as const, lang: "fr", darkMode: false };
+const props = { id: "1623160", type: "movie" as const, lang: "fr" as const, darkMode: false };
 
 test("n'annonce pas l'absence d'offres pendant la recherche", async () => {
   let resolve: (value: unknown) => void = () => {};

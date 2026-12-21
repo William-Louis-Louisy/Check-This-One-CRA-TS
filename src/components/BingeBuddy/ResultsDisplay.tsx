@@ -1,3 +1,5 @@
+import type { AppLanguage } from "../../lang/traduction";
+import type { DiscoveryTitle } from "../../domain/bingeBuddy/discovery";
 import { Link } from "react-router";
 import trad from "../../lang/traduction";
 import LazyImage from "../Common/LazyImage";
@@ -9,9 +11,9 @@ import { buddyPrimary, buddySecondary } from "./actionStyles";
 import { IBuddyForm, defaultBuddyForm } from "../../contexts/AppContext";
 
 interface IResultsDisplayProps {
-  lang: string;
+  lang: AppLanguage;
   darkMode: boolean;
-  results: any[];
+  results: DiscoveryTitle[];
   page: number;
   totalPages: number;
   buddyForm: IBuddyForm;
@@ -19,7 +21,7 @@ interface IResultsDisplayProps {
   setCurrentStep: Dispatch<SetStateAction<number>>;
   setBuddyForm: Dispatch<SetStateAction<IBuddyForm>>;
   setIsFinished: Dispatch<SetStateAction<boolean>>;
-  setResults: Dispatch<SetStateAction<any[]>>;
+  setResults: Dispatch<SetStateAction<DiscoveryTitle[]>>;
   onEdit: () => void;
   setPage: Dispatch<SetStateAction<number>>;
 }
@@ -64,6 +66,7 @@ function ResultsDisplay({
           {copy.newSearch}
         </button>
       </div>
+      {status === "ready" && <span role="status" className="sr-only">{lang === "fr" ? `Page ${page} : ${results.length} résultat(s)` : `Page ${page}: ${results.length} result(s)`}</span>}
       <div className="my-4 flex flex-row flex-wrap items-center justify-center gap-3">
         {status === "loading" || status === "idle" ? (
           <p role="status">{copy.loadingResults}</p>
@@ -92,7 +95,8 @@ function ResultsDisplay({
                     : Poster
                 }
                 className="h-40 w-[107px] rounded-md md:h-60 md:w-40"
-                alt={result.title || result.name || result.original_title || result.original_name || ""}
+                fallbackSrc={Poster}
+                alt={result.title || result.name || result.original_title || result.original_name || (lang === "fr" ? `Fiche du média ${result.id}` : `Media details ${result.id}`)}
               />
             </Link>
           ))

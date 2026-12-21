@@ -1,7 +1,7 @@
 import { FilterIcon, SearchIcon } from "@heroicons/react/outline";
 import { XIcon } from "@heroicons/react/solid";
 import axios from "axios";
-import { useEffect, useState, useContext, useCallback } from "react";
+import { useEffect, useState, useContext, useCallback, useRef } from "react";
 import { useParams, useSearchParams } from "react-router";
 import ListViewBtnGroup from "../components/Common/ListViewBtnGroup";
 import Pagination from "../components/Common/Pagination";
@@ -29,44 +29,63 @@ function BrowseLists() {
   const [lists, setLists] = useState([]);
   const [searchQuery, setSearchQuery] = useSearchParams({ query: "" });
   const [filters, setFilters] = useState(false);
-  const [tags, setTags] = useState([]);
+  const [tags, setTags] = useState<typeof tagsList>([]);
   const [type, setType] = useState("");
   const [tableView, setTableView] = useState(false);
   const [total, setTotal] = useState(0);
-  const [page, setPage] = useState(1);
-  const [pagesToDisplay, setPagesToDisplay] = useState([]);
+  const query = searchQuery.get("query") ?? "";
+  const filterKey = JSON.stringify([userId,query,type,tags.map(tag=>tag.name)]);
+  const [selection,setSelection] = useState({key:filterKey,page:1});
+  const page = selection.key === filterKey ? selection.page : 1;
+  const setPage = (value: number) => {if (!pending && Number.isSafeInteger(value) && value>=1 && value<=total) setSelection({key:filterKey,page:value});};
+  const [pagesToDisplay, setPagesToDisplay] = useState<number[]>([]);
+  const [error,setError] = useState(false);
+  const [revision,setRevision] = useState(0);
+  const requestKey = JSON.stringify([filterKey,page,revision]);
+  const [settledKey,setSettledKey] = useState("");
+  const pending = settledKey !== requestKey;
+  const previousQuery = useRef(query);
+  const getLists = useCallback(() => setRevision(value=>value+1), []);
 
-  // HANDLE SEARCH
-  const handleSearch = (event) => {
-    setSearchQuery({ query: event.target.value });
+  const handleSearch = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const value = event.target.value;
+    setSelection({key:"",page:1});
+    setSearchQuery(previous => {
+      const next = new URLSearchParams(previous);
+      if (value) next.set("query",value); else next.delete("query");
+      return next;
+    }, {replace:true});
   };
 
-  // GET LISTS
-  const getLists = useCallback(async () => {
-    try {
-      let url = `${import.meta.env.REACT_APP_API_URL}/lists/getAllListsFiltered/?page=${page}&limit=10&paginate=true`;
-      if (userId) {
-        url += `&creator_id=${userId}`;
+  // Read only: cancel stale request and encode all filter values.
+  useEffect(() => {
+    const controller = new AbortController();
+    const delayed = previousQuery.current !== query;
+    previousQuery.current = query;
+    async function load() {
+      try {
+        setError(false);
+        const params = new URLSearchParams({page:String(page),limit:"10",paginate:"true"});
+        if (userId) params.set("creator_id",userId);
+        if (query) params.set("title",query);
+        if (type) params.set("type",type);
+        const body = tags.length ? {tags:tags.map(tag=>tag.name)} : {};
+        const {data} = await axios.post(`${import.meta.env.REACT_APP_API_URL}/lists/getAllListsFiltered/?${params}`,body,
+          {signal:controller.signal, timeout:10000});
+        if (controller.signal.aborted) return;
+        if (!Array.isArray(data?.lists) || !Number.isSafeInteger(data?.totalPages) || data.totalPages < 0) throw new Error("Invalid lists response");
+        setTotal(data.totalPages);
+        setLists(data.lists);
+      } catch {
+        if (!controller.signal.aborted) {setLists([]);setTotal(0);setError(true);}
+      } finally {
+        if (!controller.signal.aborted) {setLoading(false);setSettledKey(requestKey);}
       }
-      if (searchQuery.get("query")) {
-        url += `&title=${searchQuery.get("query")}`;
-      }
-      if (type) {
-        url += `&type=${type}`;
-      }
-
-      const requestBody =
-        tags.length > 0 ? { tags: tags.map((tag) => tag.name) } : {};
-
-      const data = await axios.post(url, requestBody);
-      setTotal(data.data.totalPages);
-      setLists(data.data.lists);
-    } catch (error) {
-      console.error(error);
-    } finally {
-      setLoading(false);
     }
-  }, [userId, searchQuery, tags, page, type]);
+    const timer = delayed ? setTimeout(()=>void load(),300) : undefined;
+    if (timer === undefined) void load();
+    return () => {if (timer !== undefined) clearTimeout(timer);controller.abort();};
+  }, [userId,query,type,tags,page,revision,requestKey]);
 
   const handlePageToDisplay = useCallback(() => {
     if (total < 10)
@@ -90,17 +109,13 @@ function BrowseLists() {
     if (e.target.value !== "") {
       const selectedTag = tagsList.find((tag) => tag.name === e.target.value);
 
-      setTags([...tags, selectedTag]);
+      if (selectedTag && !tags.some(tag=>tag.name===selectedTag.name)) setTags([...tags, selectedTag]);
     }
   };
 
   const handleTypeSelect = (e) => {
     setType(e.target.value);
   };
-
-  useEffect(() => {
-    getLists();
-  }, [getLists]);
 
   useEffect(() => {
     handlePageToDisplay();
@@ -117,7 +132,7 @@ function BrowseLists() {
       {/*----- PAGE HEADING -----*/}
       <div className="mt-8 w-full border-b border-primary px-4 pb-5 sm:flex sm:items-center sm:justify-between lg:w-[70%] lg:px-0">
         {/* TITLE */}
-        <h3 className="text-lg font-medium leading-6 text-primary">
+        <h3 className="text-lg font-medium leading-6 text-accentText">
           {trad[lang].navbar.browseLists}
         </h3>
         <div className="mt-3 sm:mt-0 sm:ml-4">
@@ -128,15 +143,14 @@ function BrowseLists() {
                 {trad[lang].placeholders.searchLists}
               </label>
               <div className="relative">
-                <button
-                  id="search-button"
-                  className="absolute inset-y-0 left-0 flex cursor-pointer items-center pl-3"
+                <span aria-hidden="true"
+                  className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3"
                 >
                   <SearchIcon
                     className="h-5 w-5 text-myGray"
                     aria-hidden="true"
                   />
-                </button>
+                </span>
                 <input
                   id="search"
                   name="search"
@@ -147,6 +161,7 @@ function BrowseLists() {
                   } py-2 pl-10 pr-3 leading-5 placeholder-myGray focus:outline-none focus:ring-0 sm:text-sm`}
                   placeholder={trad[lang].placeholders.searchLists}
                   type="text"
+                  value={query}
                   onChange={handleSearch}
                 />
               </div>
@@ -173,7 +188,7 @@ function BrowseLists() {
           {/* Add filters button */}
           <button
             id="add-filters-button"
-            className="flex flex-row items-center gap-2 text-sm duration-150 hover:text-primary"
+            className="flex flex-row items-center gap-2 text-sm duration-150 hover:text-accentText"
             onClick={() => setFilters(!filters)}
           >
             <FilterIcon className="h-4 w-4" />
@@ -265,7 +280,7 @@ function BrowseLists() {
                             {lang === "en" ? tag.name : tag.name_fr}
                           </span>
                           <button
-                            type="button"
+                            type="button" aria-label={(lang === "fr" ? "Retirer : " : "Remove: ") + (lang === "fr" ? tag.name_fr : tag.name)}
                             className="text-gray-400 hover:text-gray-500"
                             onClick={() => {
                               setTags(tags.filter((item) => item !== tag));
@@ -290,7 +305,7 @@ function BrowseLists() {
           tableView ? "lg:w-[70%]" : "lg:w-3/5"
         }`}
       >
-        {tableView ? (
+        {pending ? <p role="status" className={darkMode ? "text-gray-300" : "text-myBlack"}>{trad[lang].global.loading}</p> : error ? <p role="status" className={darkMode ? "text-gray-300" : "text-myBlack"}>{lang === "fr" ? "La recherche est momentanément indisponible." : "Search is temporarily unavailable."}</p> : tableView ? (
           <>
             {/* RESULTS / Table view */}
             <TableListDisplay lang={lang} lists={lists} darkMode={darkMode} />
@@ -318,7 +333,7 @@ function BrowseLists() {
         )}
 
         {/* PAGINATION */}
-        <Pagination
+        {!pending && <Pagination
           page={page}
           setPage={setPage}
           total={total}
@@ -327,7 +342,7 @@ function BrowseLists() {
           pagesToDisplay={pagesToDisplay}
           darkMode={darkMode}
           lang={lang}
-        />
+        />}
       </div>
     </div>
   );

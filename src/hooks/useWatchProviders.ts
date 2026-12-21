@@ -1,6 +1,7 @@
 import axios from "axios";
 import { useState, useEffect } from "react";
-import { BuddyProvider, sortBuddyProviders } from "../utils/buddyProviders";
+import { BuddyProvider, sortBuddyProviders, readBuddyProviders } from "../domain/bingeBuddy/catalogue";
+import { isMediaKind, MediaKind } from "../domain/bingeBuddy/models";
 
 type ProviderState = {
   key: string;
@@ -8,18 +9,18 @@ type ProviderState = {
   status: "loading" | "ready" | "error";
 };
 
-function useWatchProviders(type: string, location: string, apiKey: string | undefined, language: string) {
+function useWatchProviders(type: MediaKind | "", location: string, apiKey: string | undefined, language: string) {
   const [state, setState] = useState<ProviderState>();
   const [attempt, setAttempt] = useState(0);
   const key = JSON.stringify([type, location, language, attempt]);
-  const enabled = ["movie", "tv"].includes(type) && Boolean(location && apiKey?.trim());
+  const enabled = isMediaKind(type) && Boolean(location && apiKey?.trim());
 
   useEffect(() => {
     if (!enabled) return;
     const controller = new AbortController();
     const load = async () => {
       try {
-        const { data } = await axios.get(
+        const { data } = await axios.get<unknown>(
           `https://api.themoviedb.org/3/watch/providers/${type}`,
           {
             params: { api_key: apiKey, language, watch_region: location },
@@ -28,11 +29,7 @@ function useWatchProviders(type: string, location: string, apiKey: string | unde
           }
         );
         if (controller.signal.aborted) return;
-        if (!Array.isArray(data?.results) || data.results.some((item) =>
-          !Number.isSafeInteger(item?.provider_id) || typeof item.provider_name !== "string")) {
-          throw new Error("Unexpected provider response");
-        }
-        setState({ key, providers: sortBuddyProviders(data.results, language), status: "ready" });
+        setState({ key, providers: sortBuddyProviders(readBuddyProviders(data), language), status: "ready" });
       } catch {
         if (!controller.signal.aborted) setState({ key, providers: [], status: "error" });
       }

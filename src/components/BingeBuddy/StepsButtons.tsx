@@ -1,10 +1,11 @@
+import type { AppLanguage } from "../../lang/traduction";
 import { Dispatch, SetStateAction } from "react";
 import type { IBuddyForm } from "../../contexts/AppContext";
 import trad from "../../lang/traduction";
 import { buddyPrimary, buddySecondary } from "./actionStyles";
 
 interface IStepsButtonsProps {
-  lang: string;
+  lang: AppLanguage;
   darkMode: boolean;
   currentStep: number;
   setCurrentStep: Dispatch<SetStateAction<number>>;

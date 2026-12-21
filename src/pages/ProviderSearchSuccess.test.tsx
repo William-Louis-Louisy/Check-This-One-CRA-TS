@@ -40,7 +40,7 @@ const mockAdapter: AxiosAdapter = async (config) => {
       data = { results: [{ id: 2, name: "Série simulée" }] };
       break;
     case "/youtube/v3/videos":
-      data = { items: [] };
+      data = { items: [{...video,id:"fixture_trending",snippet:{...video.snippet,title:"Trending fixture"}}] };
       break;
     case "/youtube/v3/search":
       data = { items: [video], pageInfo: { resultsPerPage: 1, totalResults: 1 } };
@@ -108,6 +108,8 @@ test.each([
 
 test("renders a simulated YouTube result and isolates CTO credentials", async () => {
   renderSearch(YoutubeSearch);
+  expect(await screen.findByText("Trending fixture")).toBeVisible();
+  expect(screen.getByRole("link",{name:"Voir"})).toHaveAttribute("href","https://www.youtube.com/watch?v=fixture_trending");
   const field = await screen.findByRole("searchbox");
   fireEvent.change(field, { target: { value: "NASA & Artemis" } });
   fireEvent.keyDown(field, { key: "Enter" });

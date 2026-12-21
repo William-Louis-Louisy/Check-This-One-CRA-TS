@@ -31,10 +31,11 @@
   },
   "scripts": {
     "start": "vite --host 127.0.0.1",
-    "build": "npm run typecheck && vite build",
+    "build": "npm run typecheck && vite build && node scripts/build-seo.mjs",
     "test": "vitest run",
-    "typecheck": "tsc --noEmit",
-    "preview": "vite preview --host 127.0.0.1"
+    "typecheck": "tsc --noEmit && npm run typecheck:bingebuddy",
+    "preview": "vite preview --host 127.0.0.1",
+    "typecheck:bingebuddy": "tsc --project tsconfig.bingebuddy.json"
   },
   "browserslist": {
     "production": [

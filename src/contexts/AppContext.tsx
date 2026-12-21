@@ -1,3 +1,4 @@
+import type { AppLanguage } from "../lang/traduction";
 import {
   createContext,
   Dispatch,
@@ -6,40 +7,21 @@ import {
   useState,
 } from "react";
 
-export interface IBuddyForm {
-  type: string;
-  watchProvider: number[];
-  confirmProviders?: boolean;
-  languages: string[];
-  genre: number[];
-  romanceSelection?: boolean;
-  period: { start: string; end: string };
-  periodMode?: "all" | "current" | "custom";
-  runtime: { start: number | null; end: number | null };
-  binge: boolean;
-  userLocation: string;
-}
-export const defaultBuddyForm: IBuddyForm = {
-  type: "",
-  watchProvider: [],
-  languages: [],
-  genre: [],
-  period: { start: "", end: "" },
-  runtime: { start: null, end: null },
-  binge: false,
-  userLocation: "FR",
-};
+import { BuddyForm, defaultBuddyForm } from "../domain/bingeBuddy/models";
+import type { DiscoveryTitle } from "../domain/bingeBuddy/discovery";
+export type IBuddyForm = BuddyForm;
+export { defaultBuddyForm };
 
 type AppContextType = {
   loading: boolean;
   setLoading: Dispatch<SetStateAction<boolean>>;
-  lang: string;
-  storeLang: (value: string) => void;
+  lang: AppLanguage;
+  storeLang: (value: AppLanguage) => void;
   darkMode: boolean;
   setDarkMode: Dispatch<SetStateAction<boolean>>;
   storeDarkMode: (value: boolean) => void;
-  results: any[];
-  setResults: Dispatch<SetStateAction<any[]>>;
+  results: DiscoveryTitle[];
+  setResults: Dispatch<SetStateAction<DiscoveryTitle[]>>;
   currentStep: number;
   setCurrentStep: Dispatch<SetStateAction<number>>;
   isFinished: boolean;
@@ -58,18 +40,24 @@ export const AppContext = createContext<AppContextType>(null);
 
 const AppProvider = ({ children }) => {
   const [loading, setLoading] = useState(true);
-  const [lang, setLang] = useState<string>("fr");
+  const [lang, setLang] = useState<AppLanguage>("fr");
   const [isDarkMode, setIsDarkMode] = useState<boolean>(false);
   const [darkMode, setDarkMode] = useState<boolean>(isDarkMode);
 
   // BINGE BUDDY STATES
   const [buddyForm, setBuddyForm] = useState(defaultBuddyForm);
-  const [results, setResults] = useState([]);
+  const [results, setResults] = useState<DiscoveryTitle[]>([]);
   const [currentStep, setCurrentStep] = useState(1);
   const [isFinished, setIsFinished] = useState(false);
   const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(0);
   const [totalResults, setTotalResults] = useState(0);
+
+  // Keep the document's accessibility language and theme in sync with CTO.
+  useEffect(() => {
+    document.documentElement.lang = lang;
+    document.documentElement.dataset.ctoTheme = darkMode ? "dark" : "light";
+  }, [lang, darkMode]);
 
   // CHECK IF DARK MODE IS ENABLED IN BROWSER
   useEffect(() => {
@@ -86,7 +74,7 @@ const AppProvider = ({ children }) => {
   }, []);
 
   // STOCK LANG IN ASYNC STORAGE
-  const storeLang = async (value: string) => {
+  const storeLang = async (value: AppLanguage) => {
     try {
       await localStorage.setItem("lang", value);
       setLang(value);
@@ -111,7 +99,7 @@ const AppProvider = ({ children }) => {
     const getLang = async () => {
       try {
         const storedLang = await localStorage.getItem("lang");
-        storedLang && setLang(storedLang);
+        if (storedLang === "fr" || storedLang === "en") setLang(storedLang);
       } catch (error) {
         console.error(error);
       }

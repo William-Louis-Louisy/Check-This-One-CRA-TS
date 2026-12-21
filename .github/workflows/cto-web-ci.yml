@@ -44,3 +44,19 @@ jobs:
         env:
           CTO_WEB_ROOT: ${{ github.workspace }}/dist
         run: node qa/auth-throttle-fixture.cjs
+      - name: Media details and list save with synthetic responses
+        env:
+          CTO_WEB_ROOT: ${{ github.workspace }}/dist
+        run: node qa/media-details-fixture.cjs
+      - name: Search performance, request cancellation and pagination
+        env:
+          CTO_WEB_ROOT: ${{ github.workspace }}/dist
+        run: node qa/search-performance-fixture.cjs
+      - name: Accessibility keyboard and mobile theme regression
+        env:
+          CTO_WEB_ROOT: ${{ github.workspace }}/dist
+        run: node qa/accessibility-fixture.cjs
+      - name: PWA privacy and SEO raw HTML regression
+        env:
+          CTO_WEB_ROOT: ${{ github.workspace }}/dist
+        run: node qa/pwa-seo-fixture.cjs

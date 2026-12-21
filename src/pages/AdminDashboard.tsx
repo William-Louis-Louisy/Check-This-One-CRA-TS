@@ -96,7 +96,7 @@ function AdminDashboard() {
       }
 
       if (data.status === 400) {
-        toast.error(`${trad[lang].toasts.errors.badgesVerificationError}`, {
+        toast.error(`${trad[lang].toasts.error.badgesVerificationError}`, {
           position: "top-right",
           autoClose: 2500,
           hideProgressBar: false,

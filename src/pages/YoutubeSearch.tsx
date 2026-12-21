@@ -1,3 +1,5 @@
+import { youtubeVideoId } from "../domain/media/youtube";
+import { useOwnLists } from "../hooks/useOwnLists";
 import axios from "axios";
 import { providerItems, providerSearchUrl } from "../utils/providerSearch";
 import trad from "../lang/traduction";
@@ -44,7 +46,7 @@ function YoutubeSearch() {
   const [mostPopular, setMostPopular] = useState<any>();
   const [isTrending, setIsTrending] = useState(true);
   const [pageToken, setPageToken] = useState("");
-  const [lists, setLists] = useState([]);
+  const { lists: lists, refetch: getLists } = useOwnLists(user?.id);
   const [open, setOpen] = useState(false);
   const [contentToList, setContentToList] = useState<IContentToList>();
   const [contentTitle, setContentTitle] = useState("");
@@ -96,29 +98,19 @@ function YoutubeSearch() {
     getMostPopular();
   }, [getMostPopular]);
 
-  // GET LISTS BY USER ID
-  const getLists = useCallback(async () => {
-    try {
-      const data = await axios.get(
-        `${import.meta.env.REACT_APP_API_URL}/lists/getByUserId/${user?.id}`
-      );
-      setLists(data.data.results);
-    } catch (error) {
-      console.error(error);
-    }
-  }, [user?.id]);
-  useEffect(() => {
-    if (user?.id) getLists();
-  }, [getLists, user?.id]);
+
 
   // ADD MOVIE TO LIST
   const handleAddToList = (content) => {
+    const id = youtubeVideoId(content?.id);
+    const poster = content?.snippet?.thumbnails?.high?.url || content?.snippet?.thumbnails?.medium?.url;
+    if (!id || !poster || typeof content?.snippet?.title !== "string") return;
     setOpen(true);
     setContentToList({
       etag: content.etag,
-      id: content.id.videoId,
+      id,
       title: content.snippet.title,
-      poster_path: content.snippet.thumbnails.high.url,
+      poster_path: poster,
     });
     setContentTitle(content.snippet.title);
   };
@@ -170,7 +162,7 @@ function YoutubeSearch() {
               </label>
               <div className="relative">
                 <button
-                  id="search-button"
+                  id="search-button" type="button" aria-label={lang === "fr" ? "Rechercher" : "Search"}
                   className="absolute inset-y-0 left-0 flex cursor-pointer items-center pl-3"
                   onClick={() => {
                     getYoutubeData();
@@ -220,9 +212,9 @@ function YoutubeSearch() {
           </h4>
 
           <div className="flex flex-wrap justify-center gap-4 md:gap-2 lg:w-[70%]">
-            {mostPopular?.items.map((item) => (
+            {mostPopular?.items.filter(item=>youtubeVideoId(item?.id)).map((item) => (
               <YoutubeVideoCard
-                key={`${item.etag}-${item.id.kind}`}
+                key={youtubeVideoId(item.id) || item.etag}
                 addToList={handleAddToList}
                 item={item}
                 lang={lang}
@@ -243,9 +235,9 @@ function YoutubeSearch() {
           <div className="flex w-full flex-col items-center">
             <div className="flex flex-wrap justify-center gap-4 md:gap-2 lg:w-[70%]">
               {results?.items.map((item) =>
-                item.id.kind === "youtube#video" ? (
+                youtubeVideoId(item?.id) ? (
                   <YoutubeVideoCard
-                    key={`${item.etag}-${item.id.kind}`}
+                    key={youtubeVideoId(item.id) || item.etag}
                     addToList={handleAddToList}
                     item={item}
                     lang={lang}

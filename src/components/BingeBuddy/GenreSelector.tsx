@@ -1,3 +1,4 @@
+import type { AppLanguage } from "../../lang/traduction";
 import { Dispatch, SetStateAction } from "react";
 import { IBuddyForm } from "../../contexts/AppContext";
 import trad from "../../lang/traduction";
@@ -6,7 +7,7 @@ import useGenres from "../../hooks/useGenres";
 import AnswerItem from "./AnswerItem";
 
 interface IGenreSelectorProps {
-  lang: string;
+  lang: AppLanguage;
   darkMode: boolean;
   currentStep: number;
   buddyForm: IBuddyForm;
@@ -33,9 +34,9 @@ function GenreSelector({
     <>
       {/* STEP 4 */}
       {/* Step Question */}
-      <h4 className="text-lg font-medium text-primary">
+      <h2 id="buddy-step-heading" tabIndex={-1} className="text-lg font-medium text-accentText">
         {trad[lang].bingeBuddy.steps.step4}
-      </h4>
+      </h2>
 
       {isLoading && <p role="status">{copy.loadingGenres}</p>}
       <div className="flex flex-row flex-wrap items-center justify-center gap-4">
@@ -43,9 +44,7 @@ function GenreSelector({
           <AnswerItem
             key={genre.id}
             propertyId={genre.id}
-            property={genre.name}
             formKey="genre"
-            form={buddyForm}
             setForm={setBuddyForm}
             darkMode={darkMode}
             condition={buddyForm.genre.includes(genre.id)}
@@ -53,8 +52,8 @@ function GenreSelector({
           />
         ))}
         {buddyForm.type === "tv" && (
-          <AnswerItem property="romanceSelection" propertyId="romanceSelection" formKey="romanceSelection"
-            form={buddyForm} setForm={setBuddyForm} darkMode={darkMode}
+          <AnswerItem propertyId="romanceSelection" formKey="romanceSelection"
+            setForm={setBuddyForm} darkMode={darkMode}
             condition={Boolean(buddyForm.romanceSelection)} label={copy.romanceSelection} />
         )}
       </div>

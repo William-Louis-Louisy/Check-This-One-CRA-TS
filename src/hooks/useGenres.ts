@@ -1,13 +1,11 @@
 import axios from "axios";
 import { useState, useEffect } from "react";
-interface IGenre {
-  id: number;
-  name: string;
-}
+import { BuddyGenre, readBuddyGenres } from "../domain/bingeBuddy/catalogue";
+import { MediaKind } from "../domain/bingeBuddy/models";
 
-function useGenres(type, apiKey, language) {
-  const [genres, setGenres] = useState<IGenre[]>([]);
-  const [error, setError] = useState(null);
+function useGenres(type: MediaKind | "", apiKey: string | undefined, language: string) {
+  const [genres, setGenres] = useState<BuddyGenre[]>([]);
+  const [error, setError] = useState<unknown>(null);
   const [isLoading, setIsLoading] = useState(false);
 
   useEffect(() => {
@@ -20,7 +18,7 @@ function useGenres(type, apiKey, language) {
       setIsLoading(true);
 
       try {
-        const response = await axios.get(
+        const response = await axios.get<unknown>(
           `https://api.themoviedb.org/3/genre/${type}/list`,
           {
             signal: controller.signal,
@@ -28,7 +26,7 @@ function useGenres(type, apiKey, language) {
             params: { api_key: apiKey, language },
           }
         );
-        if (!controller.signal.aborted) setGenres(response.data.genres);
+        if (!controller.signal.aborted) setGenres(readBuddyGenres(response.data));
       } catch (error) {
         if (!controller.signal.aborted) setError(error);
       } finally {

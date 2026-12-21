@@ -1,10 +1,11 @@
+import type { AppLanguage } from "../../lang/traduction";
 import { Dispatch, SetStateAction, useState } from "react";
 import { IBuddyForm } from "../../contexts/AppContext";
 import trad from "../../lang/traduction";
 import { buddySelect } from "./actionStyles";
 
 interface Props {
-  lang: string;
+  lang: AppLanguage;
   darkMode: boolean;
   buddyForm: IBuddyForm;
   setBuddyForm: Dispatch<SetStateAction<IBuddyForm>>;
@@ -27,7 +28,7 @@ function RuntimeFields({ lang, darkMode, buddyForm, setBuddyForm }: Omit<Props, 
 
   return (
     <>
-      <h4 className="text-lg font-medium text-primary">{copy.steps[tv ? "step7" : "step6"]}</h4>
+      <h2 id="buddy-step-heading" tabIndex={-1} className="text-lg font-medium text-accentText">{copy.steps[tv ? "step7" : "step6"]}</h2>
       {tv && <p className="text-center text-sm">{copy.durationEpisodeNote}</p>}
       <label className="w-full max-w-sm text-sm font-medium">
         {copy.durationLabel}

@@ -1,3 +1,4 @@
+import { useOwnLists } from "../hooks/useOwnLists";
 import { useState, useEffect, useContext, useCallback } from "react";
 import axios from "axios";
 import { AppContext } from "../contexts/AppContext";
@@ -26,7 +27,7 @@ function PodcastsSearch() {
   const [openAddToList, setOpenAddToList] = useState(false);
   const [contentToList, setContentToList] = useState<IContentToList>();
   const [openNewList, setOpenNewList] = useState(false);
-  const [userLists, setUserLists] = useState([]);
+  const { lists: userLists, refetch: getLists } = useOwnLists(user?.id);
 
   // SEARCH PODCASTS
   const searchPodcasts = async () => {
@@ -57,20 +58,7 @@ function PodcastsSearch() {
     }
   }, [lang]);
 
-  // GET LISTS BY USER ID
-  const getLists = useCallback(async () => {
-    try {
-      const data = await axios.get(
-        `${import.meta.env.REACT_APP_API_URL}/lists/getByUserId/${user?.id}`
-      );
-      setUserLists(data.data.results);
-    } catch (error) {
-      console.error(error);
-    }
-  }, [user?.id]);
-  useEffect(() => {
-    if (user?.id) getLists();
-  }, [getLists, user?.id]);
+
 
   // HANDLE ADD PODCAST TO LIST
   const handleAddPodcastToList = (content) => {
